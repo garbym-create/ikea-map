@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מפת התחנות · איקאה עם מרי גרבי</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap">
+<style>
+:root{--blue:#0058a3;--blue-d:#003e74;--yel:#ffdb00;--ink:#111b27;--navy:#111b27;--soft:#5a6675;--line:#e3e6ea;--bg:#f4f5f6;--card:#fff;--ok:#15803d;--ybg:#fff8cc;--paper2:#ece5d8}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Heebo",system-ui,sans-serif}
+button{font:inherit;cursor:pointer}
+a{color:var(--blue-d);font-weight:700}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:8px}
+h1,h2,h3{margin:0;line-height:1.15;font-weight:900}
+#app{max-width:900px;margin:0 auto;min-height:100vh;background:var(--bg)}
+@media(min-width:800px){body{background:#e6e8eb}#app{box-shadow:0 0 40px rgba(17,27,39,.08)}}
+.appbar{position:sticky;top:0;z-index:10;background:var(--blue);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:62px}
+.appbar .ttl{flex:1;font-weight:900;font-size:18px;line-height:1.2}
+.appbar .ttl small{display:block;font-weight:700;font-size:13px;color:#cfe2f5}
+.back{display:grid;place-items:center;color:#fff;text-decoration:none;background:rgba(255,255,255,.16);min-height:46px;min-width:46px;border-radius:12px;font-weight:900;font-size:22px}
+.bag{display:flex;align-items:center;gap:6px;background:var(--yel);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:900;font-size:16px;min-height:44px;border:0}
+.bag svg{width:20px;height:20px}
+.bag.bump{animation:bump .45s}
+@keyframes bump{40%{transform:scale(1.2)}}
+.pad{padding:18px 16px 40px}
+.home h1{font-size:clamp(30px,6vw,42px)}
+.lede{margin:6px 0 0;color:var(--soft)}
+.floorlbl{margin:22px 0 10px;font-size:14px;color:var(--soft);display:flex;align-items:center;gap:8px}
+.floorlbl::after{content:"";flex:1;height:2px;background:var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+@media(max-width:420px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{position:relative;text-decoration:none;color:var(--ink);background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 2px 0 var(--line),0 6px 16px rgba(17,27,39,.06);display:grid;align-content:start;transition:transform .15s}
+.tile:hover{transform:translateY(-2px)}
+.tile img,.tile .ph{width:100%;height:88px;object-fit:cover;display:grid;place-items:center;background:#e6eef7;font-size:34px;font-weight:900;color:var(--blue)}
+.tile .tx{padding:10px 12px 12px;display:grid;gap:1px}
+.tile .n{font-weight:900;color:var(--blue);font-size:14px}
+.tile .nm{font-weight:900;font-size:17px;line-height:1.2}
+.tile .tl{font-size:12px;color:var(--soft);font-weight:700;letter-spacing:.02em}
+.tile .st{position:absolute;top:8px;inset-inline-start:8px;background:var(--yel);color:var(--ink);font-weight:900;font-size:13px;padding:3px 10px;border-radius:999px}
+.tile.lk .st{background:var(--ink);color:#fff}.tile.lk img{filter:grayscale(.6);opacity:.7}
+.tile.full .st{background:var(--ok);color:#fff}
+.esc{margin:16px 0 0;text-align:center;font-weight:800;color:var(--blue);border:2px dashed var(--blue);border-radius:12px;padding:10px}
+.foot{margin-top:24px;font-size:15px;color:var(--soft)}.foot p{margin:4px 0}
+.shero{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:6px}
+.shero img,.shero .ph{width:110px;height:82px;border-radius:12px;object-fit:cover;background:#e6eef7;display:grid;place-items:center;font-size:34px;font-weight:900;color:var(--blue)}
+.shero h1{font-size:clamp(26px,5vw,34px)}
+.fl{display:inline-block;background:var(--blue);color:#fff;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px}
+.tool{font-weight:900;letter-spacing:.03em;font-size:14px;color:var(--soft);margin-top:2px}
+.sec{font-size:16px;margin:22px 0 8px;color:var(--blue)}.sec.y{color:#806d00}
+.psec{font-size:1.05rem;margin:18px 0 6px;font-weight:800}
+.who{margin:-4px 0 8px;font-size:15px;color:var(--soft)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.list a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--card);border-radius:12px;min-height:54px;padding:8px 12px;font-weight:700;box-shadow:0 1px 0 var(--line)}
+.list a.cur{outline:3px solid var(--yel)}
+.list .c{width:28px;height:28px;border-radius:8px;border:3px solid var(--blue);flex:none;display:grid;place-items:center;font-size:15px;color:#fff;font-weight:900;background:#fff}
+.list .c.v{background:var(--blue)}
+.list .y a{background:var(--ybg)}.list .y .c{border-color:#c9ad00}.list .y .c.v{background:#c9ad00}
+.list .lt{flex:1}
+.list .du{font-size:13px;color:var(--soft);font-weight:800;white-space:nowrap}
+.big{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border:0;background:var(--yel);color:var(--ink);font-weight:900;font-size:19px;min-height:60px;border-radius:14px;width:100%;box-shadow:0 3px 0 #c9ad00;margin-top:14px;padding:8px 14px}
+.ghost{display:flex;align-items:center;justify-content:center;text-decoration:none;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;min-height:52px;border-radius:12px;padding:4px 10px;text-align:center}
+.ghost.wide{width:100%;margin-top:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dots{display:flex;gap:5px;padding:12px 16px 0}
+.dots i{flex:1;height:6px;border-radius:9px;background:#d5dbe2}.dots i.d{background:var(--blue)}.dots i.c{background:var(--yel)}
+.yy .dots i.d{background:#b39a00}
+.stepA{display:grid;gap:12px;padding:12px 16px 40px}
+.stepA .k{margin:0;font-weight:900;color:var(--blue);font-size:15px}
+.yy .stepA .k{color:#806d00}
+.yy .appbar{background:#5e5000}
+.vbox{position:relative}
+.vbox video{width:100%;border-radius:14px;background:#000;display:block;aspect-ratio:1920/1200}
+.replay{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;min-height:56px;padding:8px 26px;border:0;border-radius:999px;background:var(--yel);color:var(--ink);font-weight:900;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.sp{display:flex;gap:6px;justify-content:flex-end;margin-top:-4px}
+.sp button{min-height:36px;padding:2px 12px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:13px;color:var(--soft)}
+.sp button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.inst{font-size:19px;font-weight:600;line-height:1.5;margin:0}
+.xx .note,.xx p{margin:0}
+.note{background:var(--ybg);border-inline-start:5px solid var(--yel);border-radius:10px;padding:10px 12px;font-size:15px}
+.note.warn{background:#fdecea;border-color:#c62828}
+.vsrc{font-size:13px;color:var(--soft)}
+.copy{background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.copy pre{margin:0;white-space:pre-wrap;font:15px/1.55 "Heebo",sans-serif;max-height:240px;overflow:auto}
+.copy small{color:#c9d3df;font-size:13px}
+.copy button,.chips button{justify-self:start;border:0;background:var(--yel);color:var(--ink);font-weight:900;border-radius:10px;min-height:46px;padding:4px 18px}
+.copy button.ok,.chips button.ok{background:#7fc49a}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:#fff;border:2px solid var(--ink)}
+.ext{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:50px;padding:8px 14px;border-radius:12px;background:#fff;border:2px solid #c62828;color:#8f1d1d;text-decoration:none}
+.ext small{color:var(--soft);font-weight:500}
+.side{display:flex;align-items:center;gap:10px;background:var(--ybg);border:2px dashed #d6b800;border-radius:14px;padding:10px 12px;font-weight:800;color:#5e5000;text-decoration:none;min-height:56px}
+.side .dt{width:14px;height:14px;border-radius:50%;background:var(--yel);border:2px solid #c9ad00;flex:none}
+.link{border:0;background:none;color:var(--blue-d);font-weight:800;text-decoration:underline;justify-self:start;min-height:44px;padding:0}
+.done{text-align:center;display:grid;gap:12px;padding:30px 16px 40px}.done .list{text-align:start}
+.done .em{font-size:56px}
+.tbl{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:#fff;border-radius:12px;overflow:hidden}
+th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--ink);color:#fff;font-weight:800}
+details{margin-top:18px;border:2px solid var(--line);border-radius:12px;background:#fff}
+summary{cursor:pointer;font-weight:800;min-height:50px;display:flex;align-items:center;padding:8px 14px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-inline-start:auto;font-size:22px;color:var(--blue)}
+details[open] summary::after{content:"−"}
+dl{margin:0;padding:0 14px 12px}dt{font-weight:800;margin-top:8px}dd{margin:0;color:var(--soft);font-size:16px}
+.sheet{position:fixed;inset:0;background:rgba(17,27,39,.5);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.sheet .in{background:var(--card);width:100%;max-width:760px;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto;animation:up .2s}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+.sheet h2{margin-bottom:12px}.sheet h3{margin:14px 0 6px;font-size:16px}
+.bl{margin:0;padding-inline-start:20px}.bl li.y{color:#806d00}
+.danger{width:100%;margin-top:12px;min-height:48px;border-radius:12px;border:2px solid #c62828;background:#fff;color:#c62828;font-weight:800}
+.lock{margin-top:16px;background:#fff;border:3px dashed var(--blue);border-radius:16px;padding:16px;display:grid;gap:8px}
+.lock h2{font-size:22px}.lock p{margin:0;color:var(--soft)}
+.lock label{font-weight:800;font-size:15px}
+.lockrow{display:flex;gap:8px;flex-wrap:wrap}
+.lockrow input{flex:1 1 150px;font:inherit;font-size:20px;font-weight:700;min-height:54px;border:2px solid var(--ink);border-radius:12px;padding:6px 14px}
+.lockrow button{font-weight:900;font-size:18px;min-height:54px;padding:6px 24px;border:0;border-radius:12px;background:var(--blue);color:#fff}
+.lock .msg{min-height:1.4em;font-weight:800;color:#c62828}
+.lock.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(8px)}50%{transform:translateX(-8px)}75%{transform:translateX(4px)}}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:#fff;font-weight:800;padding:12px 18px;border-radius:12px;z-index:50;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.receipt{margin:14px auto 4px;max-width:380px;background:#fff;padding:18px 18px 26px;font-size:15px;box-shadow:0 8px 20px rgba(14,27,42,.12);border-top:8px solid var(--blue);-webkit-mask:radial-gradient(circle 7px at 50% 100%,transparent 98%,#000) 50% 100%/18px 100% repeat-x;mask:radial-gradient(circle 7px at 50% 100%,transparent 98%,#000) 50% 100%/18px 100% repeat-x}
+.receipt h3{font-size:20px;text-align:center}
+.receipt .meta{text-align:center;color:var(--soft);font-size:13px;margin:2px 0 10px}
+.receipt .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #d5dbe2;padding:5px 0}
+.receipt .row span:last-child{white-space:nowrap;font-weight:800}
+.receipt .it{font-size:14px;color:var(--soft);padding:3px 0}
+.receipt .tot{font-weight:900;font-size:18px;border-bottom:0;padding-top:10px}
+.receipt .hint{text-align:center;font-weight:700;margin-top:10px}/* ===== Apple-store feel, IKEA colours ===== */
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--soft:#6e6e73;--line:#e5e5ea}
+body{background:var(--bg);color:var(--ink);letter-spacing:-.005em}
+#app{background:var(--bg)}
+@media(min-width:800px){body{background:#fff}#app{box-shadow:none}}
+.appbar{background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);color:var(--ink);border-bottom:1px solid var(--line);min-height:56px;padding:6px 12px}
+.appbar .ttl{font-size:16px;font-weight:800;text-align:center}
+.appbar .ttl small{color:var(--soft);font-size:12px;font-weight:600}
+.logo{font-weight:900;font-size:15px;background:var(--blue);color:var(--yel);padding:4px 10px;border-radius:6px;letter-spacing:.02em}
+.back{background:transparent;color:var(--blue);min-width:44px;min-height:44px}
+.back svg{width:24px;height:24px}
+.bag{position:relative;background:transparent;color:var(--ink);padding:0;min-width:44px;min-height:44px;justify-content:center}
+.bag svg{width:26px;height:26px}
+.bag .cnt{position:absolute;top:2px;inset-inline-start:0;background:var(--blue);color:#fff;font-size:12px;font-weight:900;min-width:20px;height:20px;border-radius:99px;display:grid;place-items:center;padding:0 5px}
+.yy .appbar{background:rgba(255,248,204,.9)}
+.home h1{font-size:clamp(34px,7vw,52px);letter-spacing:-.02em}
+.lede{font-size:18px;color:var(--soft)}
+.floorlbl{font-size:13px;letter-spacing:.06em;color:var(--soft);font-weight:800}
+.floorlbl::after{background:transparent}
+.tile{border-radius:20px;box-shadow:none;background:#fff}
+.tile img,.tile .ph{height:110px;background:#eef3f8}
+.tile .st{background:#fff;color:var(--blue);box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.tile.lk .st{background:var(--ink);color:#fff}
+.tile.full .st{background:var(--ok);color:#fff}
+.esc{border:0;background:#fff;border-radius:16px;color:var(--soft);font-weight:700}
+.shero{grid-template-columns:1fr;text-align:center;justify-items:center;gap:10px;margin:4px 0 10px}
+.shero img,.shero .ph{width:100%;max-width:420px;height:auto;aspect-ratio:4/3;border-radius:22px;background:#fff}
+.shero h1{font-size:clamp(32px,7vw,46px);letter-spacing:-.02em}
+.shero .tool{font-size:13px}
+main.pad>.lede{text-align:center;max-width:52ch;margin:4px auto 0}
+.big{background:var(--blue);color:#fff;box-shadow:none;border-radius:999px;font-size:18px;min-height:56px;max-width:420px;margin:18px auto 0}
+.sec{color:var(--ink);font-size:20px;margin-top:28px}.sec.y{color:#806d00}
+.list a,.list .a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:#fff;border-radius:14px;min-height:56px;padding:8px 14px;font-weight:700;box-shadow:none}
+.list .lkd .a{color:#a1a1a6;background:#fafafa}
+.list .lkd .c{border:0;background:transparent;font-size:16px}
+.list .lkd .du{color:#a1a1a6}
+.list .y a{background:#fffbe6}
+.ghost{border-radius:999px;border:1.5px solid var(--line)}
+/* step = product page */
+.dots{padding:10px 16px 0}
+.dots i{height:4px}
+.stepA{gap:14px;padding:10px 16px 120px}
+.stepA .k{text-align:center;color:var(--soft);font-weight:700;font-size:14px;margin-top:6px}
+.yy .stepA .k{color:#806d00}
+.pname{text-align:center;font-size:clamp(30px,7vw,44px);letter-spacing:-.02em;margin-top:-6px}
+.vbox{background:#fff;border-radius:22px;padding:8px;width:100%;max-width:720px;margin-inline:auto}
+.vbox video{border-radius:16px}
+.sp{justify-content:center;align-items:center;gap:8px;color:var(--soft);font-size:14px;font-weight:700}
+.sp span{margin-inline-end:6px}
+.inst{text-align:center;font-size:20px;font-weight:500;max-width:46ch;margin:0 auto}
+.copy,.xx,.chips,.ext{max-width:640px;width:100%;margin-inline:auto}
+.side{max-width:640px;width:100%;margin-inline:auto;border-style:solid;border-width:1.5px;background:#fffbe6}
+.link{justify-self:center;color:var(--blue)}
+.link.small{font-size:13px;color:var(--soft);margin-top:8px}
+.buybar{position:fixed;bottom:0;inset-inline:0;z-index:15;background:rgba(255,255,255,.9);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.buy{flex:1;max-width:460px;min-height:54px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:800;font-size:18px;transition:background .2s}
+.buy.in{background:var(--ok)}
+.yy .buy:not(.in){background:var(--yel);color:var(--ink)}
+.rnd{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#f0f0f3;color:var(--ink);border:0;text-decoration:none}
+.rnd svg{width:22px;height:22px}
+.rnd.dis{opacity:.45}
+.flyer{position:fixed;z-index:60;width:36px;height:36px;border-radius:50%;background:var(--ok);color:#fff;font-weight:900;display:grid;place-items:center;transition:transform .55s cubic-bezier(.5,-.3,.7,1),opacity .55s;pointer-events:none}
+.toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+.done .em{font-size:64px}
+.done h1{font-size:clamp(30px,6vw,42px);letter-spacing:-.02em}
+details{border:0;border-radius:14px}
+.sheet .in{border-radius:22px 22px 0 0}
+.lock{border:0;border-radius:20px}
+/* ===== more colour ===== */
+:root{--bg:#ffffff;--tint:#e8f2fb;--tint2:#d4e6f7;--ink:#0e1b2a;--soft:#4b5a6b;--line:#d4e6f7}
+body,#app{background:#fff}
+@media(min-width:800px){body{background:var(--tint)}#app{box-shadow:0 0 40px rgba(0,88,163,.12)}}
+.appbar{background:var(--blue);color:#fff;border-bottom:4px solid var(--yel);-webkit-backdrop-filter:none;backdrop-filter:none}
+.appbar .ttl small{color:#cfe2f5}
+.logo{background:var(--yel);color:var(--blue)}
+.back{color:#fff;background:rgba(255,255,255,.14);border-radius:12px}
+.bag{color:#fff}
+.bag .cnt{background:var(--yel);color:var(--ink)}
+.yy .appbar{background:#8a7400;border-bottom-color:#fff}
+/* home: blue hero band */
+.home{padding-top:0}
+.hband{margin:0 -16px;padding:22px 20px 26px;background:var(--blue);color:#fff;border-radius:0 0 28px 28px}
+.hband h1{color:#fff}.hband p{margin:8px 0 0;color:#dbe9f6;font-size:18px}
+.floorlbl{color:var(--blue);font-size:14px;margin-top:24px}
+.floorlbl::after{background:var(--tint2)}
+.tile{background:#fff;border:2px solid var(--tint2);box-shadow:0 6px 16px rgba(0,88,163,.08)}
+.tile img,.tile .ph{background:var(--tint)}
+.tile .tx{background:#fff;border-top:4px solid var(--yel)}
+.tile.lk .tx{border-top-color:var(--tint2)}
+.tile .st{background:var(--yel);color:var(--ink);box-shadow:none}
+.tile.lk .st{background:var(--blue);color:#fff}
+.esc{background:var(--yel);color:var(--ink);font-weight:900}
+.foot{background:var(--tint);border-radius:16px;padding:12px 14px;color:var(--ink)}
+/* station */
+.shero{background:var(--tint);border-radius:26px;padding:14px 14px 18px;margin-top:4px}
+.shero img,.shero .ph{background:#fff}
+.fl{background:var(--yel);color:var(--ink)}
+.big{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-d)}
+.sec{color:var(--blue)}
+.list a,.list .a{background:#fff;border:2px solid var(--tint2)}
+.list a:hover{border-color:var(--blue)}
+.list .lkd .a{background:var(--tint);border-color:var(--tint);color:#6c8bab}
+.list .lkd .du{color:#6c8bab}
+.list .y a{background:#fff8cc;border-color:#f1dc6a}
+details{background:var(--tint)}
+.lock{background:var(--tint)}
+/* step */
+.dots i{background:var(--tint2)}.dots i.d{background:var(--blue)}.dots i.c{background:var(--yel)}
+.stepA .k{color:var(--blue)}
+.pname{color:var(--ink)}
+.vbox{background:var(--yel);padding:6px}
+.yy .vbox{background:#f1dc6a}
+.sp button{border-color:var(--tint2);color:var(--blue)}
+.sp button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.buybar{background:#fff;border-top:4px solid var(--yel);-webkit-backdrop-filter:none;backdrop-filter:none}
+.rnd{background:var(--tint);color:var(--blue)}
+.copy{background:var(--blue)}
+.copy small{color:#cfe2f5}
+.side{background:#fff8cc;border-color:#f1dc6a}
+.sheet .in{border-top:5px solid var(--yel)}
+.playbig{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 26px 8px 18px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:900;font-size:19px;box-shadow:0 6px 20px rgba(0,40,80,.35)}
+.playbig svg{width:30px;height:30px}
+.playbig:hover{background:var(--blue-d)}
+.vbox video{background:#0e1b2a}
+
+/* step content: one aligned column */
+.stepA{max-width:720px;margin:0 auto;width:100%}
+.icard{background:#fff;border:2px solid var(--tint2);border-radius:20px;padding:16px;display:grid;gap:14px;text-align:start}
+.yy .icard{border-color:#f1dc6a}
+.icard .inst{text-align:start;font-size:19px;font-weight:500;max-width:none;margin:0;line-height:1.6}
+.icard .copy,.icard .xx,.icard .chips,.icard .ext{max-width:none;margin:0}
+.icard .copy{background:var(--tint);color:var(--ink);border:0}
+.icard .copy pre{color:var(--ink)}
+.icard .copy small{color:var(--soft)}
+.icard .copy button{background:var(--blue);color:#fff;justify-self:stretch;min-height:50px}
+.icard .note{margin:0}
+.icard .chips{display:grid;gap:8px}
+.icard .chips button{justify-self:stretch;text-align:start;border:2px solid var(--tint2);background:#fff;color:var(--ink);font-weight:700;padding:8px 14px}
+.icard .chips button::before{content:"⧉ ";color:var(--blue)}
+.icard .ext{border-width:2px;border-radius:14px}
+.stuckb{justify-self:center;border:0;background:var(--tint);color:var(--blue);font-weight:800;min-height:44px;padding:6px 18px;border-radius:999px}
+.sp{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:-2px;color:var(--soft);font-size:14px;font-weight:700}
+.sp span{margin-inline-end:4px}
+.sp button{min-height:40px;padding:2px 16px;border-radius:999px;border:2px solid var(--tint2);background:#fff;color:var(--blue);font-weight:800;font-size:14px}
+.sp button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.playbig[hidden]{display:none}
+
+/* compact step */
+.dots{padding:8px 16px 0}
+.stepA{gap:10px;padding:8px 16px 96px}
+.trow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.stepA .k{text-align:start;margin:0;font-size:13px}
+.pname{text-align:start;font-size:clamp(22px,5.5vw,30px);margin:0}
+.trow .stuckb{flex:none;min-height:38px;padding:4px 12px;font-size:14px}
+.vbox{padding:0;border:3px solid var(--yel);border-radius:16px;overflow:hidden;background:#0e1b2a}
+.yy .vbox{border-color:#f1dc6a}
+.vbox video{border-radius:0}
+.playbig{min-height:54px;font-size:17px;padding:6px 20px 6px 14px}
+.playbig svg{width:24px;height:24px}
+.sp{justify-content:flex-end;margin-top:-4px;gap:4px}
+.sp button{min-height:34px;padding:0 12px;font-size:13px}
+.icard{border:0;background:transparent;padding:0;gap:10px}
+.icard .inst{font-size:17px;line-height:1.55}
+.icard .copy{padding:10px 12px;gap:8px}
+.icard .copy pre{max-height:150px;font-size:14px}
+.icard .copy button{min-height:46px}
+.icard .note{font-size:14px;padding:8px 12px}
+.icard .chips button{min-height:44px;padding:6px 12px;font-size:15px}
+@media(min-width:800px){.stepA{max-width:760px;margin-inline:auto}}
+
+.chap{background:var(--tint);border-radius:14px;padding:8px;display:grid;gap:6px}
+.chap[hidden]{display:none}
+.chnav{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:center}
+.chb{min-height:48px;border:0;border-radius:12px;background:#fff;color:var(--blue);font-weight:900;font-size:20px}
+.chb.go{background:var(--blue);color:#fff;font-size:15px;padding:0 14px;white-space:nowrap}
+.chb:disabled{opacity:.35}
+.chb.pulse{animation:pulse 1.2s infinite;background:var(--yel);color:var(--ink)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,219,0,.45)}}
+.chnow{line-height:1.3}.chnow small{display:block;color:var(--blue);font-weight:800;font-size:12px}.chnow span{font-weight:700;font-size:15px}
+.auto{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--soft);padding-inline-start:4px;min-height:32px;cursor:pointer}
+.auto input{width:20px;height:20px;accent-color:var(--blue)}
+@media(min-width:800px){.chap{grid-column:1}}
+
+.viewer{border:3px solid var(--yel);border-radius:18px;overflow:hidden;background:#fff;width:100%;max-width:760px;margin-inline:auto;touch-action:pan-y;outline:none}
+.yy .viewer{border-color:#f1dc6a}
+.pimg{background:#eef1f4;display:grid;place-items:center}
+.pimg img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain}
+.pcap{display:flex;gap:12px;align-items:flex-start;padding:12px 14px 8px}
+.pnum{flex:none;width:36px;height:36px;border-radius:50%;background:var(--yel);color:var(--ink);font-weight:900;font-size:17px;display:grid;place-items:center}
+.pcap p{margin:0;font-size:18px;font-weight:600;line-height:1.45}
+.pcap p b{background:#fff3a6;padding:0 4px;border-radius:4px}
+.pdots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:2px 10px 10px}
+.pdots button{width:12px;height:12px;border-radius:50%;border:0;background:var(--tint2);padding:0;cursor:pointer}
+.pdots button[aria-current=true]{background:var(--blue);width:28px;border-radius:9px}
+.pnav{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;padding:0 10px 10px}
+.pnav button{min-height:52px;border-radius:12px;font-weight:900;font-size:17px;border:2px solid var(--tint2);background:#fff;color:var(--blue)}
+.pnav .pnext{background:var(--blue);border-color:var(--blue);color:#fff}
+.pnav .pnext.fin{background:var(--ok);border-color:var(--ok)}
+.pnav button:disabled{opacity:.35}
+.glow{animation:glow 1.2s 1}
+@keyframes glow{30%{box-shadow:0 0 0 8px rgba(255,219,0,.7)}}
+.buy.wait{background:var(--tint2);color:#5f7d9c}
+.vdet{max-width:760px;width:100%;margin-inline:auto}
+.vdet summary{cursor:pointer;color:var(--blue);font-weight:800;font-size:14px;min-height:40px;display:flex;align-items:center;justify-content:center;list-style:none}
+.vdet summary::-webkit-details-marker{display:none}
+.vdet video{width:100%;border-radius:12px;background:#000}
+@media(min-width:800px){.viewer{grid-column:1;grid-row:2/span 3}.vdet{grid-column:1}}
+
+.helpb{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:10px 16px;border-radius:16px;border:2px solid var(--blue);background:#fff;color:var(--blue);font-weight:800;font-size:17px;text-align:start;cursor:pointer}
+.helpb small{margin-inline-start:auto;font-weight:600;color:var(--soft);font-size:14px}
+.helpb.seen::after{content:"✓";color:#2e8b57;font-weight:900}
+.helpb:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.pvwrap{position:fixed;inset:0;z-index:60;background:rgba(10,20,40,.72);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:10px}
+.pvwrap[hidden]{display:none}
+.pvwrap .viewer{max-height:calc(100dvh - 70px);overflow:auto;max-width:900px;border-radius:18px}
+.pvwrap .pimg img{max-height:58vh}
+.pvbar{width:100%;max-width:900px;display:flex;align-items:center;gap:10px;color:#fff;padding:4px 4px 8px}
+.pvbar b{font-size:16px}
+.pvbar button{margin-inline-start:auto;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:20px;font-weight:900;cursor:pointer}
+body.noscroll{overflow:hidden}
+@media(min-width:800px){.pvwrap{justify-content:center}}
+.stepA .icard .inst{font-size:19px;line-height:1.6;font-weight:500}
+.stepA .helpb{margin-top:6px}
+.tbl a.sk{display:inline-block;min-height:44px;line-height:44px;padding:0 14px;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;text-decoration:none}
+.tbl a.sk:focus-visible{outline:3px solid var(--yel)}
+
+.how{background:#fff;border:1.5px dashed #c9d6e6;border-radius:14px;padding:12px 16px;font-size:16px;line-height:1.5;margin:14px 0}
+.grid{list-style:none;margin:10px 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.sq{background:#fff;border:2px solid #dbe4ef;border-radius:18px;padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 0 rgba(14,27,42,.05)}
+.sq.y{border-color:#f3dc6b;background:#fffdf3}
+.sq.on{border-color:#2e8b57;background:#f2fbf5}
+.sqh{display:flex;align-items:center;justify-content:space-between}
+.sqn{width:40px;height:40px;border-radius:12px;background:var(--blue);color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center}
+.sq.y .sqn{background:var(--yel);color:var(--ink)}
+.tick{width:48px;height:48px;border-radius:50%;border:2.5px solid #9aa3ae;background:#fff;font-size:24px;font-weight:900;color:#fff;cursor:pointer;display:grid;place-items:center}
+.tick.on{background:#2e8b57;border-color:#2e8b57}
+.tick:focus-visible,.cpy:focus-visible,.more:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.sqi{margin:0;font-size:15px;color:var(--soft);font-weight:700}
+.sqt{margin:0;font-size:17px;line-height:1.55}
+.cpy{align-self:flex-start;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);font-weight:800;cursor:pointer}
+.more{white-space:nowrap;margin-top:auto;align-self:flex-start;min-height:44px;display:inline-flex;align-items:center;font-weight:800;color:var(--blue);text-decoration:none}
+.more.demo{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--blue);cursor:pointer;gap:6px}.more.demo small{font-weight:600;color:var(--soft);font-size:13px}.more.demo.seen::after{content:" ✓";color:#2e8b57}.more.demo:focus-visible{outline:3px solid var(--yel);outline-offset:3px;border-radius:6px}
+.cps{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.cps .cpy{margin:0}.cred{font-size:13px;color:var(--soft);margin:-2px 0 4px}
+.ymore{margin:18px 0;border:2px solid #f0d36b;border-radius:16px;background:#fffbea}
+.ymore>summary{list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;font-weight:800;font-size:18px;color:#7a5b00}
+.ymore>summary::-webkit-details-marker{display:none}
+.ymore>summary::after{content:"▾";font-size:20px;transition:transform .2s}.ymore[open]>summary::after{transform:rotate(180deg)}
+.ymore>summary small{font-weight:600;color:var(--soft);font-size:14px;margin-inline-start:auto}
+.ymore>summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px;border-radius:14px}
+.ymore>.who,.ymore>.grid{margin-inline:12px}
+.sklinks{list-style:none;margin:8px 0 4px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sklinks a{white-space:nowrap;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--blue);color:var(--blue);font-weight:800;text-decoration:none;background:#fff}
+.sklinks a:hover{background:#eef4fb}.sklinks a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.pgroups{display:grid;gap:12px;margin:8px 0}
+.pg{background:#fff;border:2px solid #dbe4ef;border-radius:16px;padding:12px 14px}.pg.pmore{background:#f7f9fc;border-style:dashed}
+.pmore>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-size:17px}
+.pmore>summary::-webkit-details-marker{display:none}
+.pmore>summary small{color:var(--soft);font-weight:600;font-size:14px;margin-inline-start:auto}
+.pmore>summary::after{content:"▾";font-size:18px;color:var(--blue);transition:transform .2s}.pmore[open]>summary::after{transform:rotate(180deg)}
+.pmore[open]>summary{margin-bottom:8px}
+.pmore>summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px;border-radius:10px}
+.pgt{margin:0 0 8px;font-size:17px}.pgt small{color:var(--soft);font-weight:500}
+.pbtns{display:flex;flex-wrap:wrap;gap:8px}
+.pbtn{min-height:48px;padding:0 18px;border-radius:24px;border:2px solid var(--blue);background:#fff;color:var(--blue);font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.pbtn.on{background:var(--blue);color:#fff}.pbtn.dn{border-color:#2e8b57;color:#2e8b57}.pbtn.dn.on{background:#2e8b57;color:#fff}
+.pbtn:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.prule{font-size:16px;margin:6px 2px 10px}.prule .ok{color:#2e8b57}.prule .no{color:#b33}
+.ppanel{border-inline-start:5px solid var(--blue);padding-inline-start:10px;margin-top:6px;scroll-margin-top:80px}
+.sq .chips{display:flex;flex-wrap:wrap;gap:6px}
+.shero.noimg{padding-top:22px}
+.sqx{margin-top:8px}.sqx p{margin:0;font-size:.85rem;color:#5b6472;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+
+const SHARON=`צור מפת חשיבה המבוססת במדויק על התמונה המצורפת. הפלט צריך לכלול צמתים עבור כותרות וכותרות משנה. ודא שלכל צומת יהיה אלמנט ויזואלי המסייע להעביר את התוכן הספציפי שלו. המפה צריכה להיות ביחס 16:9 ומעוצבת בסגנון קומיקס. חייב להיות מדויק לחלוטין ותואם ב-100% למפה המושגית המצורפת.`;
+const WS="בנה לי דף עבודה אינטראקטיבי, חלק את הטקסט לחלקים, לכל חלק צור 3 שאלות ברמות שונות. השאלות סגורות. צור משוב לתלמידים עם הסבר. מילון מושגים ועוגנים לשוניים שקיימים בטקסט. דף ידידותי מזמין ומפעיל.";
+const SITE=`צור דף למידה אינטראקטיבי לתלמידי כיתה [ח'], כולל תלמידים עם קשיי קריאה וקשב.
+
+תוכן:
+- הסתמך אך ורק על המקורות במחברת. אל תוסיף מידע מבחוץ. אם משהו חסר במקורות, אל תשלים אותו.
+
+מבנה הדף:
+1. פתיחה: שאלה אחת מעוררת סקרנות שמחברת את הנושא לחיי היומיום של התלמידים.
+2. הרעיונות המרכזיים: מחולקים לקטעים קצרים, עד 3 משפטים בכל קטע, עם כותרת לכל קטע.
+3. מילון מושגים: כל מושג חשוב עם הסבר פשוט ודוגמה מהחיים.
+4. ייצוג נוסף: טבלה או תרשים שמסכמים את הרעיון המרכזי.
+5. בדיקת הבנה: 4 שאלות. לכל שאלה כפתור "רמז" וכפתור "תשובה". התשובה מוסתרת עד שהתלמיד לוחץ.
+6. שאלת חשיבה פתוחה אחת, בלי תשובה נכונה אחת.
+
+נגישות:
+- עברית פשוטה, משפטים קצרים, מושגי מפתח מודגשים.
+- כיוון מימין לשמאל, גופן גדול וניגודיות גבוהה.
+- לחיצה במקום גרירה. בלי טיימרים ובלי ספירה לאחור.
+
+חשוב: הדף צריך לעזור לתלמיד לחשוב, לא לחשוב במקומו. אל תציג תשובות לפני שהתלמיד ניסה.`;
+const THREE=`כשאני מדביקה טקסט, צור ממנו שלוש גרסאות בטבלה אחת: גרסה מנוקדת, גרסה מקוצרת ששומרת על הרעיון המרכזי, וגרסה עם שאלת חקר. שפה פשוטה, בלי שמות של תלמידים.`;
+
+const S=[
+{id:'rules',num:'',floor:'כניסה',name:'כללי החנות',tool:'',pic:'!',lead:'חמישה כללים שמלווים אותנו בכל התחנות.',
+ blue:[
+  {t:'<b>מה לא נכנס לעגלה:</b> שמות של תלמידים, תעודות זהות, כתובות ואבחונים. במקום "יוסי מ-ט\'2" כותבות "תלמיד בכיתה ט\' עם קשיי קריאה".'},
+  {t:'<b>80/20:</b> הבינה עושה 80% מהעבודה. 20% הם שלנו: בודקות, מתקנות, ורק אז מאשרות.'},
+  {t:'<b>מומלץ לעבוד בחשבון הבית ספרי</b>, לא בפרטי. הוא לא מאמן את המודל על המידע שלנו.'},
+  {t:'<b>חמשת הכשלים שכדאי לזהות:</b> אשליית למידה, עמימות תהליך, הטיית אוטומציה, טשטוש סוכנות ופסיביות קוגניטיבית. בכל תוצר שואלות: מה התלמיד עדיין עושה בעצמו?',x:'<p class="vsrc">מאת מעיין שי סייג וד"ר ליאת אייל: <a href="https://meyda.education.gov.il/files/Pop/0files/teaching-supporters/AI/track1-tovana-5failures-accessible.pdf" target="_blank" rel="noopener">"חמישה כשלים שעידן ה-AI יוצר בכיתה"</a>, מודל תובנה, המכון למחקר יישומי של בינה מלאכותית בחינוך. © 2026 משרד החינוך.</p>'},
+  {t:'<b>יש מכסה:</b> לכל חשבון יש מכסת שימוש, והיא מתחדשת כל 5 שעות עד שמגיעים למכסה השבועית. תוצרים כבדים (סרטון, מצגת, מודל Pro) צורכים יותר. בנוטבוק אפשר לראות כמה נשאר: ⚙ הגדרות (למעלה) ← שימוש. גם בתחתית הצ\'אט כתוב מתי המכסה מתחדשת.'}],
+ yellow:[],
+ stuck:[]},
+{id:'s01',num:'01',floor:'קומה 1',name:'אחסון ומדפים',tool:'GEMINI NOTEBOOK',img:'dept_storage.jpg',lead:'פותחות נוטבוק, מוסיפות מקורות, ובונות ממנו תוצרים בסטודיו: לפחות אחד לראות ואחד להתנסות.',base:[0,1,2,3],ybase:[0,1,2],
+ prods:[{ic:'👁',t:'לראות',sub:'ייצוג',items:[{id:'info',t:'אינפוגרפיקה',st:[['b',4]]},{id:'deck',t:'מצגת',st:[['b',5],['b',6]]}]},{ic:'✋',t:'להתנסות',sub:'פעולה והבעה',items:[{id:'site',t:'בנה לי אתר',st:[['b',7]]},{id:'ws',t:'דף עבודה אינטראקטיבי',st:[['b',8]]}]},{ic:'➕',t:'ועוד בסטודיו',items:[{id:'cards',t:'כרטיסיות תרגול',st:[['y',3]]},{id:'rep',t:'דוח אינטראקטיבי',st:[['y',4]]},{id:'vid',t:'סקירה בווידאו',st:[['y',5]]}]}],
+ blue:[
+  {t:'נכנסות ל-<a href="https://notebooklm.google.com" target="_blank" rel="noopener">notebooklm.google.com</a> ולוחצות "+ נוטבוק חדש".'},
+  {t:'לוחצות "הוספת מקורות" ומוסיפות לפחות מקור אחד: "העלאת קבצים", "אתרים" (גם קישור ליוטיוב), Drive או "טקסט שהועתק".'},
+  {t:'לוחצות על השם למעלה ונותנות לנוטבוק שם ברור.'},
+  {t:'שואלות שאלה אחת בצ\'אט. המספרים הקטנים בתשובה מראים מאיזה מקור הגיע כל משפט.'},
+  {t:'בסטודיו לוחצות על העיפרון ליד <b>אינפוגרפיקה</b>: בוחרות עברית, כיוון, סגנון, רמת פירוט ומקורות ← "ליצירה". היא לוקחת כמה דקות.'},
+  {t:'בסטודיו לוחצות על העיפרון ליד <b>מצגת</b>, בוחרות סוג וכותבות מה רוצות. מדליקות <b>עיון בראשי הפרקים</b> כדי לראות את התכנון לפני הבנייה ← "ליצירה". כשהתכנון מופיע בסטודיו, אפשר לכתוב מה לשנות ← "המשך". למשל:',copy:'כרטיסיות עבודה לתלמידים, עם סימוני גזירה.'},
+  {t:'פותחות את המצגת ← "עריכה" ← "שינוי שקף": כותבות מה לשנות בשקף ← "יצירת מצגת מתוקנת".',x:'<p class="note">נוצרת גרסה חדשה עם (2) בשם. המקורית נשארת.</p>'},
+  {t:'בתיבת הצ\'אט של הנוטבוק כותבות <b>בנה לי אתר</b> ומה רוצות בו, או מדביקות את הפרומפט המלא ושולחות. האתר נבנה בסטודיו בתוך כמה דקות.',copy:SITE,x:'<p class="note">כשהדף מוכן, פותחות אותו בסטודיו ובודקות: הוא נשאר בתוך הטקסט? התשובות מוסתרות עד שלוחצים? העברית מימין לשמאל?</p>'},
+  {t:'מדביקות בצ\'אט של הנוטבוק את הפרומפט ושולחות. הדף נבנה בסטודיו: פרקים, 3 שאלות ברמות שונות בכל פרק, משוב ומילון מושגים.',copy:WS,x:'<p class="note">כשהדף מוכן, פותחות אותו בסטודיו ובודקות: הוא נשאר בתוך הטקסט? התשובות מוסתרות עד שלוחצים? העברית מימין לשמאל?</p>'}],
+ yellow:[
+  {t:'מסדרות את המקורות בתיקיות עם אימוג\'י, לפי נושא.'},
+  {t:'<b>תמונת שער:</b> ב-Canva מעצבות באנר לרוחב ומורידות אותו כ-JPG. בנוטבוק: ⋮ למעלה ← "התאמה אישית של Notebook" ← העלאה. באותו חלון אפשר להפעיל גם סיכום מותאם.'},
+  {t:'⋮ ← "הגדרת הצ\'אט": בוחרות "מדריך למידה" או כותבות תפקיד משלכן, ואורך תשובה.'},
+  {t:'מבקשות בצ\'אט "כרטיסיות תרגול" או "שאלות הבנה". הכרטיסיות נוצרות בסטודיו.'},
+  {t:'"דוחות" ← <b>אינטראקטיבי</b>. בתוך הדוח מופיעות הצעות "מומלץ" עם "הוספה", ומשם משבצות בו אינפוגרפיקה, מפה וכרטיסיות.'},
+  {t:'"סקירה בווידאו" ← "קצר": סרטון אנכי קצר מתוך המקורות.'}],
+ stuck:[['האינפוגרפיקה לא מופיעה','זה לוקח כמה דקות. ממשיכות בינתיים עם המצגת.'],['תמונת השער נתקעת ב"ההעלאה מתבצעת"','הקובץ כבד מדי. מורידות מ-Canva כ-JPG ובגודל קטן יותר, ומעלות שוב.'],['הסקירה בווידאו נכשלה','מוחקות אותה (⋮ ← מחיקה) ויוצרות מחדש.']]},
+{id:'s02',num:'02',floor:'קומה 1',name:'הום-סטיילינג',tool:'CANVA · שכבות הקסם',img:'dept_styling.jpg',lead:'הופכות תוצר מהנוטבוק מתמונה שטוחה לעיצוב שאפשר לערוך, ומנגישות אותו לעין.',
+ blue:[
+  {t:'בנוטבוק פותחות את המצגת או את האינפוגרפיקה ומורידות אותה. מצגת יורדת כ-PDF, אינפוגרפיקה כתמונה.'},
+  {t:'ב-<a href="https://www.canva.com" target="_blank" rel="noopener">canva.com</a>: "+ ליצור" ← "העלה" ← "העלה קבצים", ובוחרות את הקובץ. כל עמוד ב-PDF הופך לעמוד בעיצוב.'},
+  {t:'מסמנות את התמונה בעמוד ← "ערוך תמונה" ← <b>"שכבות קסם"</b>. מחכות חצי דקה עד דקה.',x:'<p class="note">אין "שכבות קסם"? לוחצות קליק ימני על התמונה ← <b>"הפרד תמונה"</b>.</p>'},
+  {t:'שלושה שינויים: גופן גדול יותר, יותר רווח, אלמנט אחד פחות.'},
+  {t:'בודקות כל מילה בעברית.'}],
+ yellow:[
+  {t:'"ערוך תמונה" ← <b>"מחק קסם"</b>: מעבירות מברשת על טקסט או אובייקט, והוא נמחק מהתמונה.'},
+  {t:'בסטודיו של הנוטבוק מפיקות מפת חשיבה ומורידות אותה.',x:'<p class="note warn">המפה צריכה להיות קריאה גם לבינה. אם היא סגורה, או גדולה מדי והטקסט יוצא זעיר, Gemini לא רואה מה כתוב וממציא. פותחות רק את הענפים שרוצות, בודקות שהטקסט קריא על המסך, ומפה גדולה מורידות בשני חלקים.</p>'},
+  {t:'ב-<a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a> מצרפות את המפה (+) ומדביקות את הפרומפט:',copy:SHARON,cap:'קרדיט: שרון מרגולין'},
+  {t:'מורידות את המפה המאוירת, מעלות ל-Canva ← "ערוך תמונה" ← "שכבות קסם".'},
+  {t:'מחליפות בפרומפט את המילה "קומיקס" ב"דודל" או ב"קו רך בצבעי עיפרון", ומשוות: באיזו מפה העומס קטן יותר לתלמידים שלנו?'}],
+ stuck:[['אין "שכבות קסם"','לוחצות קליק ימני על התמונה ← "הפרד תמונה". או: מסמנות קודם את התמונה עצמה ואז "ערוך תמונה". כל שימוש נספר במכסת ה-AI של Canva.'],['Gemini צייר מפה על נושא אחר','התמונה שצירפתן לא קריאה. פותחות את הענפים, מגדילות, מורידות שוב ומנסות מחדש.'],['העברית התבלבלה','מתקנות את הטקסט ישירות בשכבה שלו.']]},
+{id:'s03',num:'03',floor:'קומה 1',name:'חדר לדוגמה',tool:'שיתוף הנוטבוק',img:'dept_room.jpg',lead:'משתפות את הנוטבוק עם עמיתה: מי נכנסת, ומה היא יכולה לעשות.',
+ blue:[
+  {t:'בנוטבוק לוחצות <b>שיתוף</b> למעלה.'},
+  {t:'<b>גישה לנוטבוק</b>: <b>מוגבלת</b> (רק מי שמוסיפים בשם, עם הרשאת צפייה או עריכה), <b>כל מי שיש לו קישור</b>, או <b>ציבורית</b>.',x:'<p class="note">בשיתוף מוגבל, מי שלא נוספה בשם רואה "נדרשת הרשאת גישה" ויכולה לבקש גישה.</p>'},
+  {t:'רוצות שעמיתה תקבל עותק משלה לעריכה? מסמנות <b>הרשאה להעתיק</b>.',x:'<p class="note">בלי הסימון היא יכולה לצפות ולשאול בצ\'אט, אבל לא לערוך.</p>'},
+  {t:'<b>העתקת הקישור</b> ← <b>שמירה</b>, ושולחות את הקישור.',x:'<p class="note warn">אם אחד המקורות הוא קובץ מ-Drive, תופיע שאלה אם לפתוח גם אותו. קובץ פנימי? "המשך בלי לעדכן את הגישה". לא מכניסות לנוטבוק משותף שום דבר רגיש.</p>'},
+  {t:'מה רואה מי שמקבלת: את המקורות, את תוצרי הסטודיו ואת הצ\'אט. עם "הרשאה להעתיק" היא לוחצת <b>העתקה</b> ← <b>יצירה</b>, ומקבלת עותק פרטי משלה.'},
+  {t:'רוצות לשתף רק את הדף, בלי כל הנוטבוק? פותחות אותו בסטודיו ← סמל השיתוף.'}],
+ yellow:[],
+ stuck:[['מישהי לא מצליחה להיכנס','בודקות ב"שיתוף" את רמת הגישה. בחשבון בית ספרי ייתכן שהשיתוף פתוח רק בתוך הארגון.']]},
+{id:'s04',num:'04',floor:'קומה 2',name:'הוראות הרכבה',tool:'GEMINI SKILLS',img:'dept_assembly.jpg',lead:'סקיל הוא מתכון: מסבירים פעם אחת, והוא עושה את זה נכון בכל פעם. היום הוא בונה משחק מתוך המחברת שלכן.',
+ blue:[
+  {t:'בוחרות משחק ופותחות את הקישור לסקיל שלו. בדף שנפתח לוחצות <b>הוספת סקיל</b> למעלה.',links:[['ארבע בשורה','https://gemini.google.com/customize/skills/d/1RSa4gLeU6nhWbaKL2qYIUqfqR11VQ7MD?usp=sharing'],['דומינו','https://gemini.google.com/customize/skills/d/1zRrpRiX-vrOyWQGkzMTI38TtdMmvZwpr?usp=sharing'],['תפזורת','https://gemini.google.com/customize/skills/d/1rq2yhsLvJ2jyzlf1cBCY0zkwAb3rvkBk?usp=sharing'],['תשבץ','https://gemini.google.com/customize/skills/d/1L7mfs0Bozsia5aDzh-Pz6XzbGKUNw5EE?usp=sharing']],x:'<p class="note warn">לא לוחצות על "בקשת גישת עריכה". לא צריך.</p>'},
+  {t:'בחלון שנפתח לוחצות <b>הוספה</b>. מופיעה הודעה שהסקיל נוסף.'},
+  {t:'ב-<a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a>, בתפריט שבצד: <b>תיקיות Notebook</b> ← בוחרות את הנוטבוק מתחנה 01. הנוטבוק נפתח בתוך Gemini.'},
+  {t:'בתיבת השיחה מקלידות <b>@</b>, בוחרות את הסקיל מהרשימה ושולחות.'},
+  {t:'הסקיל שואל כמה שאלות. אפשר לענות, או פשוט לכתוב <b>ברירת מחדל</b>.'},
+  {t:'המשחק נבנה בחלון בצד. בודקות: כל תשובה נכונה, כל מילה כתובה נכון.'},
+  {t:'<b>סקיל לתל"א, תח"י ותכנית התערבות:</b> פותחות את הקישור ← <b>הוספת סקיל</b>. מפעילות אותו עם <b>@</b> ומתארות את התלמיד והקושי.',links:[['תל"א · תח"י','https://gemini.google.com/customize/skills/d/1CFhDKEfB1ZTCvMX7tU9JXEGcjnb4dWMo?usp=sharing']],x:'<p class="note warn">בלי שם, בלי אבחון ובלי פרטים מזהים. כותבות "תלמיד בכיתה ז\' עם קושי בקריאה", לא "יוסי". כלל הברזל.</p>'}],
+ yellow:[
+  {t:'סקיל שני: אחד דיגיטלי ואחד להדפסה.'},
+  {t:'<b>סקיל משלי:</b> ב-Gemini: <b>עוד</b> ← <b>התאמה אישית</b> ← <b>סקילים</b> ← <b>יצירה</b>. ממלאות שם, תיאור והוראות. רוצות לתת לו ידע? <b>הוספת קבצים</b>: קובץ, Drive או נוטבוק שלם ← <b>העלאה</b>. ואז <b>יצירה</b>, ומפעילות עם <b>@</b>.'},
+  {t:'<b>עריכת סקיל:</b> כותבות ל-Gemini "תעזור לי לערוך את הסקיל..." ומה רוצות לשנות. הוא מעדכן את הסקיל עצמו.'},
+  {t:'<b>סקיל מתוך שיחה:</b> מבקשות מ-Gemini, ועובדות איתו עד שהתוצאה טובה:',copy:THREE,v:'https://www.youtube.com/watch?v=spST1IfstK8&t=1344s',vl:'בונים את "שלוש גרסאות" עם Gemini · 22:24'},
+  {t:'ואז כותבות לו: "תהפוך את מה שעשינו לסקיל". מפעילות אותו עם @ בשיחה חדשה.',v:'https://www.youtube.com/watch?v=spST1IfstK8&t=1743s',vl:'מפעילים ועורכים סקיל · 29:03'},
+  {t:'כדי שסקיל לא יופעל בטעות: מילת ההפעלה במירכאות, או הפעלה רק דרך @.',v:'https://www.youtube.com/watch?v=spST1IfstK8&t=3205s',vl:'מתי סקיל מופעל, ואיך שולטים בזה · 53:25'}],
+ stuck:[['אין לי "התאמה אישית" או "סקילים"','בחלק מהחשבונות התפריט עוד לא התעדכן. הקישור הישיר: gemini.google.com/customize/skills'],['Gemini עונה באנגלית','כותבות לו: "עכשיו בעברית", והוא בונה מחדש.'],['"הגעתי למכסה"','המכסה מתחדשת כל 5 שעות. בינתיים ממשיכות במודל מהיר יותר (Pro צורך יותר), או עוברות לתחנה אחרת.']]},
+{id:'s05',num:'05',floor:'קומה 2',name:'פרסום',tool:'SITES · קובץ מקומי',img:'dept_publish.jpg',lead:'שתי דרכים לפרסם את המשחק: אתר לשליחה (אתר אמיתי עם כתובת), או קובץ מקומי שנפתח בדפדפן (טוב להקרנה בכיתה או להדפסה). בוחרות דרך אחת.',base:[],single:true,ptitle:'🔵 בוחרות דרך',pwho:'לחיצה על דרך פותחת את הצעדים שלה.',
+ prods:[{items:[{id:'site',t:'🔗 אתר לשליחה',st:[['b',0],['b',1],['b',2],['b',3]]},{id:'file',t:'💻 קובץ מקומי',st:[['b',4],['b',5]]}]}],
+ blue:[
+  {t:'בחלון המשחק לוחצות <b>ייצוא</b> ← <b>Google Sites</b>. נוצר אתר חדש עם המשחק בפנים.'},
+  {t:'לוחצות <b>פתיחת האתר</b>. המשחק כבר מוטמע בדף.'},
+  {t:'<b>פרסום</b> למעלה ← כותבות כתובת קצרה באנגלית ← <b>פרסום</b>. בודקות מי יכול לצפות.'},
+  {t:'מעתיקות את כתובת האתר המפורסם ושולחות אותה למי שרוצות.'},
+  {t:'בחלון המשחק לוחצות <b>הורדת הקוד</b> (החץ למעלה). יורד קובץ למחשב.'},
+  {t:'פותחות את הקובץ שירד, והמשחק נפתח בדפדפן. רוצות להדפיס? <b>Ctrl+P</b> ← מדפיסות, או ביעד בוחרות <b>שמירה כקובץ PDF</b>.'}],
+ yellow:[],
+ stuck:[['המשחק לא נטען באתר','מחכות שהייצוא יסתיים ולוחצות שוב "פרסום".'],['מישהי מבחוץ לא נכנסת לאתר','בודקות ב"פרסום" מי יכול לצפות. בחשבון בית ספרי ייתכן שהאתר פתוח רק בתוך הארגון.'],['הקובץ שירד לא נפתח','לוחצות עליו פעמיים, או גוררות אותו לחלון הדפדפן.']]},
+{id:'bag',num:'',floor:'קופה',name:'מה בשקית?',tool:'מתי משתמשים במה',img:'dept_bag.jpg',lead:'',
+ table:'<table><thead><tr><th>יש לי…</th><th>הכלי</th></tr></thead><tbody><tr><td>חומר מקור לפרק, לסכם או לשאול עליו</td><td>Gemini Notebook</td></tr><tr><td>תוצר שצריך להיראות טוב ולהיות נגיש לעין</td><td>Canva ושכבות הקסם</td></tr><tr><td>אותו סוג תוצר שאני מכינה שוב ושוב</td><td>סקיל ב-Gemini</td></tr><tr><td>תוצר שרוצים להפיץ</td><td>Google Sites</td></tr></tbody></table><div class="receipt" id="receipt"></div>',
+ blue:[],yellow:[],stuck:[]}
+];
+const IT={rules:{b:['כלל הפרטיות','80/20','חשבון בית ספרי','עין לחמשת הכשלים','מכסה'],y:[]},
+s01:{b:['נוטבוק חדש','מקור ראשון','שם ברור','שאלה בצ\'אט','אינפוגרפיקה','מצגת','שקף מתוקן','אתר','דף עבודה אינטראקטיבי'],y:['תיקיות מקורות','תמונת שער','הגדרת צ\'אט','כרטיסיות תרגול','דוח אינטראקטיבי','סקירה בווידאו']},
+s02:{b:['תוצר מהנוטבוק','עיצוב ב-Canva','שכבות פתוחות','עיצוב נגיש','בדיקת עברית'],y:['מחק קסם','מפה קריאה','מפה מאוירת','מפה בשכבות','השוואת סגנונות']},
+s03:{b:['כפתור השיתוף','רמת גישה','הרשאה להעתיק','קישור נשלח','עותק לעמיתה','דף בלבד'],y:[]},
+s04:{b:['הוספת סקיל','סקיל מותקן','נוטבוק ב-Gemini','סקיל מופעל','משחק מהנוטבוק','משחק בדוק','סקיל תל"א ותח"י'],y:['סקיל שני','סקיל משלי','סקיל מעודכן','שיחה טובה','סקיל מתוך שיחה','מילת הפעלה']},
+s05:{b:['אתר מהמשחק','אתר פתוח','אתר מפורסם','קישור נשלח','קוד המשחק','קובץ פתוח'],y:[]},
+bag:{b:[],y:[]}};
+const CODES={s01:'מדף',s02:'קסם',s03:'חדר',s04:'הרכבה',s05:'פרסום',bag:'קופה'};const MASTER='גרבי';
+const norm=v=>v.replace(/[\s"'׳״.\-]/g,'').toLowerCase();
+const VD={'s01-b1':'0:10','s01-b2':'1:06','s01-b3':'0:12','s01-b4':'0:43','s01-b5':'1:01','s01-b6':'0:40','s01-b7':'0:45','s01-y1':'0:33','s01-y2':'1:56','s01-y3':'0:30','s01-y4':'0:38','s01-y5':'0:59','s01-y6':'0:40','s02-b1':'0:19','s02-b2':'0:38','s02-b3':'0:33','s02-b4':'0:48','s02-b5':'0:20','s02-y1':'0:38','s02-y2':'0:32','s02-y3':'0:59','s02-y4':'0:58','s03-b4':'0:44','s03-y2':'0:16'};
+const CH={"s01-b1": [[0, "נכנסות ל-notebooklm.google.com ולוחצות \"+ נוטבוק חדש\""], [5.0, "נפתח נוטבוק ריק"]], "s01-b2": [[0, "לוחצות \"הוספת מקורות\""], [4.0, "\"העלאת קבצים\": בוחרות קובץ מהמחשב ← Open"], [12.0, "\"אתרים\": מדביקות קישור, גם ליוטיוב ← \"הוספה\""], [22.67, "הנוטבוק קורא את המקורות, נותן שם ומסכם"], [26.67, "Drive: לוחצות \"Drive\" ומחפשות"], [33.67, "מסמנות את הקובץ ← \"הוספה\""], [45.67, "טקסט: \"פתק חדש\" ומדביקות בו טקסט"], [55.67, "הפתק נשמר ומופיע ברשימת המקורות"]], "s01-b3": [[0, "לוחצות על השם למעלה וכותבות שם ברור"]], "s01-b4": [[0, "כותבות שאלה בתיבה למטה ושולחות"], [10.0, "התשובה בנויה מהמקורות. המספרים מראים מאיזה מקור"], [28.67, "ממשיכות לשאול: \"תן לי שאלות הבנה\""]], "s01-b5": [[0, "בסטודיו: עיפרון ליד \"אינפוגרפיקה\""], [8.0, "בוחרות שפה וכיוון"], [15.0, "מקורות (אפשר רק חלק), סגנון ורמת פירוט"], [37.0, "לוחצות \"ליצירה\""], [45.0, "אחרי כמה דקות: פותחות את האינפוגרפיקה מהסטודיו"]], "s01-b6": [[0, "בסטודיו: עיפרון ליד \"מצגת\""], [6.0, "בוחרות סוג, שפה ומקורות, וכותבות מה רוצות"], [20.4, "לוחצות \"ליצירה\""], [28.4, "המצגת מוכנה: כרטיסיות עם סימוני גזירה"]], "s01-b7": [[0, "פותחות את המצגת ← עיפרון \"עריכה\""], [6.0, "\"שינוי שקף\": כותבות מה לשנות בשקף"], [27.33, "לוחצות \"יצירת מצגת מתוקנת\""], [35.33, "נוצרת גרסה חדשה עם (2) בשם. המקורית נשארת"]], "s01-y1": [[0, "לוחצות על כפתור הסיווג ליד \"כל המקורות\""], [8.0, "המקורות מתקבצים לבד לתיקיות לפי נושא"], [18.0, "אימוג'י לתיקייה: מקש חלונות + נקודה"]], "s01-y2": [[0, "ב-Canva: מחפשות \"באנר\" ובוחרות באנר לרוחב"], [8.0, "בוחרות תבנית ומחליפות את הטקסט"], [26.4, "מוסיפות אלמנט: \"סופגניה\" ← מסיר רקע"], [41.6, "\"שתף\" ← \"הורד\" ← סוג קובץ JPG ← \"הורד\""], [57.6, "בנוטבוק: לוחצות על אזור השער (או ⋮ ← \"התאמה אישית של Notebook\")"], [65.6, "\"העלאה\" ← בוחרות את קובץ ה-JPG"], [86.93, "אפשר גם לכתוב סיכום משלכן ← \"סיום\""], [107.73, "השער מופיע בראש הנוטבוק"]], "s01-y3": [[0, "⋮ למעלה ← \"הגדרת הצ'אט\""], [6.0, "ברירת מחדל, מדריך למידה או התאמה אישית, ואורך תשובה"], [23.6, "\"שמירה\""]], "s01-y4": [[0, "כותבות בצ'אט: \"כרטיסיות תרגול\""], [16.0, "הכרטיסיות נפתחות בסטודיו: הופכות כרטיס ומסמנות ✓ או ✗"]], "s01-y5": [[0, "\"דוחות\" ← \"אינטראקטיבי\" ← \"ליצירה\""], [10.0, "בדוח יש הצעות \"מומלץ\". \"הוספה\" משבצת בו פריט"], [43.33, "הכרטיסיות, המפה והבוחן מופיעים בתוך הדוח"]], "s01-y6": [[0, "\"סקירה בווידאו\" ← \"קצר\" ← \"ליצירה\""], [14.0, "הסרטון מוכן בסטודיו"]], "s02-b1": [[0, "בסטודיו פותחות את המצגת"], [10.0, "⋮ ← \"הורדת מסמך PDF\" (יש גם PowerPoint)"]], "s02-b2": [[0, "ב-Canva: \"+ ליצור\" ← \"העלה\" ← \"העלה קבצים\" ← בוחרות קובץ"], [22.4, "מחכות שהקובץ ייפתח"], [30.07, "כל עמוד ב-PDF הופך לעמוד בעיצוב"]], "s02-b3": [[0, "מסמנות את התמונה ← \"ערוך תמונה\""], [16.0, "לוחצות \"שכבות קסם\""], [26.0, "מחכות, והתמונה מתפרקת לשכבות"]], "s02-b4": [[0, "כל טקסט ניתן לעריכה: מגדילות גופן"], [9.6, "מזיזות ומוחקות אובייקטים"], [25.6, "מוסיפות אלמנט ומשאירות יותר רווח"]], "s02-b5": [[0, "עוברות על כל עמוד ובודקות כל מילה בעברית"]], "s02-y1": [[0, "\"ערוך תמונה\" ← \"מחק קסם\""], [12.0, "מעבירות מברשת על הטקסט ← \"מחק\""], [29.6, "הטקסט נמחק מהתמונה"]], "s02-y2": [[0, "פותחות את מפת החשיבה בסטודיו"], [9.0, "מפה סגורה או ענקית: הטקסט זעיר, ו-Gemini לא יכול לקרוא"], [13.0, "פותחות רק את הענפים שרוצות, עד שהטקסט קריא"], [26.6, "מורידות את המפה (חץ ההורדה)"]], "s02-y3": [[0, "ב-Gemini מדביקות את הפרומפט"], [7.0, "\"+\" ← מצרפות את תמונת המפה"], [18.2, "שולחות"], [24.2, "עם תמונה לא קריאה: מפה על נושא אחר לגמרי!"], [32.2, "מצרפות את המפה הקריאה ושולחות שוב"], [47.4, "עכשיו המפה נכונה"]], "s02-y4": [[0, "מורידות את התמונה מ-Gemini"], [8.0, "ב-Canva: \"העלה\" ← בוחרות את התמונה"], [24.0, "מסמנות את התמונה ← \"ערוך תמונה\""], [38.67, "\"שכבות קסם\", ומחכות"], [52.0, "כל כיתוב במפה הופך לטקסט שאפשר לערוך"]], "s03-b4": [[0, "לוחצות \"שיתוף\" למעלה"], [6.0, "גישה לנוטבוק: מוגבלת, כל מי שיש לו קישור, או ציבורית"], [15.0, "\"הרשאה להעתיק\": מעתיקים את כל הנוטבוק, כולל המקורות"], [24.0, "\"העתקת הקישור\""], [29.0, "מקור מ-Drive? פותחות גם אותו, או \"המשך בלי לעדכן את הגישה\""]], "s03-y2": [[0, "פותחות פריט ← סמל השיתוף ← גישה ← \"העתקת הקישור\""]]};
+const PH={"s01-b1": [["s01-b1-0.jpg", "נכנסות ל-notebooklm.google.com ולוחצות על <b>+ נוטבוק חדש</b> (למעלה משמאל)."], ["s01-b1-1.jpg", "נפתח נוטבוק חדש, ואיתו חלון להוספת מקורות. בצעד הבא מוסיפות מקור."]], "s01-b3": [["s01-b3-0.jpg", "לוחצות על השם בראש העמוד, מוחקות וכותבות שם ברור."], ["s01-b3-1.jpg", "השם נשמר ✓ (בדוגמה: חנוכה)."]], "s01-b4": [["s01-b4-0.jpg", "כותבות שאלה בתיבה שבתחתית ולוחצות על החץ לשליחה. למשל: <b>כתוב טקסט קצר על סיפור חנוכה</b>."], ["s01-b4-1.jpg", "התשובה בנויה רק מהמקורות. המספרים הקטנים מראים <b>מאיזה מקור</b> הגיע כל משפט."], ["s01-b4-2.jpg", "ממשיכות לשאול באותה שיחה, למשל: <b>תן לי שאלות הבנה</b>."]], "s01-b5": [["s01-b5-0.jpg", "בצד שמאל, בסטודיו: לוחצות על העיפרון שליד <b>אינפוגרפיקה</b>."], ["s01-b5-1.jpg", "נפתח חלון. בוחרות <b>שפה: עברית</b> ו<b>כיוון: לרוחב</b>."], ["s01-b5-2.jpg", "לוחצות על <b>מקורות</b> כדי לבחור רק חלק מהם (לא חובה) ← <b>אישור</b>."], ["s01-b5-3.jpg", "בוחרות <b>סגנון</b> ו<b>רמת פירוט</b>. אפשר גם לכתוב למי האינפוגרפיקה מיועדת."], ["s01-b5-4.jpg", "לוחצות <b>ליצירה</b>."], ["s01-b5-5.jpg", "האינפוגרפיקה נוצרת. זה לוקח כמה דקות, ובינתיים ממשיכות לצעד הבא."], ["s01-b5-6.jpg", "כשהיא מוכנה, לוחצות עליה בסטודיו והיא נפתחת."]], "s01-b6": [["s01-b6-0.jpg", "בסטודיו לוחצות על העיפרון שליד <b>מצגת</b>."], ["s01-b6-1.jpg", "בוחרות <b>מצגת מפורטת</b>."], ["s01-b6-2.jpg", "בתיבה \"תיאור המצגת\" כותבות מה רוצות. למשל: <b>כרטיסיות עבודה לתלמידים, עם סימוני גזירה</b>."], ["s01-b6-3.jpg", "רוצות לראות את התכנון לפני שהמצגת נבנית? מדליקות <b>עיון בראשי הפרקים של השקופיות</b>."], ["s01-b6-4.jpg", "לוחצות <b>ליצירה</b>."], ["s01-b6-5.jpg", "אחרי כמה דקות מופיע בסטודיו <b>התכנון</b>: רשימת השקפים, שקף אחרי שקף. קוראות ובודקות."], ["s01-b6-6.jpg", "רוצות לשנות? כותבות בתיבה מה לתקן (בדוגמה: \"בלי הניתוח האסטרטגי, זה לא מתאים\") ← <b>המשך</b>."], ["s01-b6-7.jpg", "המצגת נבנית לפי התכנון המתוקן."], ["s01-b6-8.jpg", "אחרי כמה דקות המצגת מוכנה. לוחצות עליה בסטודיו כדי לפתוח אותה."]], "s01-b7": [["s01-b7-0.jpg", "בראש המצגת הפתוחה לוחצות על העיפרון (<b>עריכה</b>)."], ["s01-b7-1.jpg", "מתחת לשקף, בתיבה <b>שינוי שקף</b>, כותבות מה לשנות. משקפים אחרים בוחרים ברשימה שבצד."], ["s01-b7-2.jpg", "לוחצות <b>יצירת מצגת מתוקנת</b>."], ["s01-b7-3.jpg", "נוצרת מצגת חדשה עם <b>(2)</b> בשם. המקורית נשארת כמו שהייתה."]], "s01-y1": [["s01-y1-0.jpg", "ליד <b>כל המקורות</b> לוחצות על הכפתור הקטן לסיווג המקורות."], ["s01-y1-1.jpg", "המקורות מתקבצים לבד לתיקיות לפי נושא ✓"], ["s01-y1-2.jpg", "רוצות אימוג׳י בשם התיקייה? מקש חלונות + נקודה, ובוחרות."]], "s01-y2": [["s01-y2-0.jpg", "ב-Canva מחפשות <b>באנר</b> ובוחרות באנר לרוחב."], ["s01-y2-1.jpg", "מחליפות את הטקסט ומוסיפות תמונות מ<b>אלמנטים</b> (בדוגמה: סופגניות)."], ["s01-y2-2.jpg", "אפשר לסמן תמונה וללחוץ <b>מסיר רקע</b>."], ["s01-y2-3.jpg", "<b>שיתוף ← הורדה</b>. בסוג הקובץ בוחרות <b>JPG</b> ולוחצות <b>הורד</b>. (קובץ PNG כבד מדי ונתקע בהעלאה.)"], ["s01-y2-4.jpg", "בנוטבוק: ⋮ למעלה ← <b>התאמה אישית של Notebook</b>. בחלון לוחצות <b>העלאה</b> ובוחרות את קובץ ה-JPG."], ["s01-y2-5.jpg", "אפשר להפעיל <b>סיכום מותאם</b> ולכתוב משפט משלכן ← <b>סיום</b>."], ["s01-y2-6.jpg", "תמונת השער מופיעה בראש הנוטבוק ✓"]], "s01-y3": [["s01-y3-0.jpg", "⋮ למעלה (ליד \"שיתוף\") ← <b>הגדרת הצ׳אט</b>."], ["s01-y3-1.jpg", "בוחרות <b>ברירת מחדל</b>, <b>מדריך למידה</b> או <b>התאמה אישית</b>. בהתאמה אישית כותבות למי התשובות מיועדות."], ["s01-y3-2.jpg", "בוחרות אורך תשובה ← <b>שמירה</b>."]], "s01-y4": [["s01-y4-0.jpg", "כותבות בצ׳אט: <b>כרטיסיות תרגול</b> ושולחות."], ["s01-y4-1.jpg", "הכרטיסיות נפתחות בסטודיו. לוחצות על כרטיס כדי לראות את התשובה, ומסמנות ✓ או ✗."]], "s01-y5": [["s01-y5-0.jpg", "בסטודיו: עיפרון ליד <b>דוחות</b> ← בוחרות <b>אינטראקטיבי</b> ← <b>ליצירה</b>."], ["s01-y5-1.jpg", "בתוך הדוח אפשר להוסיף כרטיסיות, בוחן או מפה. בוחרות הגדרות ← <b>ליצירה</b>."], ["s01-y5-2.jpg", "הכרטיסיות, הבוחן והמפה מופיעים בתוך הדוח עצמו ✓"]], "s01-y6": [["s01-y6-0.jpg", "בסטודיו: עיפרון ליד <b>סקירה בווידאו</b> ← בוחרות <b>קצר</b> ← <b>ליצירה</b>."], ["s01-y6-1.jpg", "כשהסרטון מוכן, לוחצים עליו בסטודיו והוא מתנגן (אנכי, כמו בטלפון)."]], "s02-b1": [["s02-b1-0.jpg", "פותחות את המצגת בסטודיו."], ["s02-b1-1.jpg", "לוחצות ⋮ (שלוש נקודות) למעלה ← <b>הורדת מסמך PDF</b>."]], "s02-b2": [["s02-b2-0.jpg", "ב-Canva: לוחצות <b>+ ליצור</b> בצד ימין למעלה."], ["s02-b2-1.jpg", "בחלון \"צור עיצוב\", בתפריט בצד: לוחצות <b>העלה</b>."], ["s02-b2-2.jpg", "לוחצות <b>העלה קבצים</b>."], ["s02-b2-3.jpg", "בוחרות את קובץ ה-PDF ← <b>Open</b>."], ["s02-b2-4.jpg", "הקובץ נפתח כעיצוב. כל עמוד ב-PDF הוא עמוד בעיצוב."]], "s02-b3": [["s02-b3-0.jpg", "מסמנות את התמונה בעמוד ← לוחצות <b>עריכה</b> בסרגל העליון."], ["s02-b3-1.jpg", "בחלון \"עריכת תמונה\" לוחצות <b>שכבות קסם</b>."], ["s02-b3-2.jpg", "אחרי חצי דקה עד דקה, התמונה מתפרקת לשכבות: כל טקסט וכל ציור הוא חלק נפרד."]], "s02-b4": [["s02-b4-0.jpg", "לוחצות על טקסט ומשנות גופן וגודל."], ["s02-b4-1.jpg", "גוררות או מוחקות ציורים: כל אחד זז לבד."], ["s02-b4-2.jpg", "ואפשר להוסיף <b>אלמנט</b> חדש מהצד."]], "s02-b5": [["s02-b5-0.jpg", "עוברות על כל עמוד (למטה) ובודקות כל מילה בעברית."]], "s02-y1": [["s02-y1-0.jpg", "מסמנות את התמונה ← <b>מחק</b> בסרגל העליון ← <b>מחק הקסם</b>."], ["s02-y1-1.jpg", "מעבירות מברשת על הטקסט שרוצות למחוק."], ["s02-y1-2.jpg", "הטקסט נמחק מהתמונה, והרקע מושלם לבד ✓"]], "s02-y2": [["s02-y2-0.jpg", "מפה סגורה: רואים רק כמה ענפים. Gemini יקבל תמונה כמעט ריקה."], ["s02-y2-1.jpg", "גם מפה ענקית לא טובה: הטקסט יוצא זעיר, ואי אפשר לקרוא אותו."], ["s02-y2-2.jpg", "פותחות רק את הענפים שרוצות, עד שהטקסט ברור על המסך."], ["s02-y2-3.jpg", "לוחצות על חץ ההורדה בצד שמאל."]], "s02-y3": [["s02-y3-0.jpg", "ב-Gemini, בשיחה חדשה, מדביקות את הפרומפט."], ["s02-y3-1.jpg", "לוחצות <b>+</b> ומצרפות את תמונת המפה ← שולחות."], ["s02-y3-2.jpg", "תמונה לא קריאה = מפה על נושא אחר לגמרי (\"מערכות הפעלה\")! זה הסימן שהמפה לא הייתה ברורה."], ["s02-y3-3.jpg", "עם מפה קריאה: המפה המאוירת נכונה ✓ מורידות אותה (חץ ההורדה על התמונה)."]], "s02-y4": [["s02-y4-0.jpg", "ב-Canva: <b>+ ליצור</b> ← <b>העלה</b> ← בוחרות את התמונה ← <b>שימוש בעיצוב חדש</b>."], ["s02-y4-1.jpg", "מסמנות את התמונה ← <b>עריכה</b> ← <b>שכבות קסם</b>."], ["s02-y4-2.jpg", "כל כיתוב במפה הוא עכשיו טקסט שאפשר לתקן ✓"]], "s03-b1": [["s03-b1-0.jpg", "לוחצות <b>שיתוף</b> למעלה."]], "s03-b2": [["s03-b2-0.jpg", "ב<b>גישה לנוטבוק</b> בוחרות: <b>מוגבלת</b> (רק מי שמוסיפים), כל מי שיש לו קישור, או ציבורית."], ["s03-b2-1.jpg", "שיתוף <b>מוגבל</b>: מי שלא נוספה בשם רואה \"נדרשת הרשאת גישה\", ויכולה לבקש גישה לצפייה או לעריכה."], ["s03-b2-2.jpg", "אפשר גם להוסיף אדם מסוים בשם, ולבחור לה <b>הרשאת צפייה</b> או <b>הרשאת עריכה</b>. משם גם מסירים גישה."]], "s03-b3": [["s03-b3-0.jpg", "<b>הרשאה להעתיק</b>: מי שמקבלת יכולה לשכפל את כל הנוטבוק, כולל המקורות."]], "s03-b4": [["s03-b4-0.jpg", "<b>העתקת הקישור</b> ← <b>שמירה</b>. את הקישור שולחות."], ["s03-b4-1.jpg", "אם יש מקור מ-Drive, נשאלת שאלה. קובץ פנימי? <b>המשך בלי לעדכן את הגישה</b>."]], "s03-b5": [["s03-b5-0.jpg", "שיתוף <b>בקישור</b>: רואים את הנוטבוק, המקורות ותוצרי הסטודיו, ואפשר לשאול בצ'אט. בלי \"הרשאה להעתיק\" הכפתור <b>העתקה</b> אפור."], ["s03-b5-1.jpg", "עם \"הרשאה להעתיק\" הכפתור <b>העתקה</b> פעיל."], ["s03-b5-2.jpg", "לוחצים <b>יצירה</b>, ונוצר עותק פרטי בחשבון של מי שקיבלה, עם כל המקורות והתוצרים. את העותק אפשר לערוך."], ["s03-b5-3.jpg", "זה העותק: \"עותק של חנוכה\", עם המקורות והתוצרים."]], "s04-b1": [["s04-b1-0.jpg", "מדביקות את הקישור לסקיל (מהצ׳אט) בשורת הכתובת ← Enter."], ["s04-b1-1.jpg", "נפתח דף הסקיל. לוחצות <b>הוספת סקיל</b> למעלה."]], "s04-b2": [["s04-b2-0.jpg", "בחלון לוחצות <b>הוספה</b>."], ["s04-b2-1.jpg", "מופיעה הודעה: <b>Skill added and installed</b>. הסקיל אצלכן ✓"]], "s04-b3": [["s04-b3-0.jpg", "ב-Gemini, בתפריט שבצד: <b>תיקיות Notebook</b> ← בוחרות את הנוטבוק. הוא נפתח בתוך Gemini."]], "s04-b4": [["s04-b4-0.jpg", "בתיבת השיחה מקלידות <b>@</b> ובוחרות את הסקיל מהרשימה."], ["s04-b4-1.jpg", "הסקיל מופיע בתיבה. לוחצות על החץ לשליחה."]], "s04-b5": [["s04-b5-0.jpg", "הסקיל שואל כמה שאלות: נושא, גיל, כמה שאלות..."], ["s04-b5-1.jpg", "אפשר לענות, או פשוט לכתוב <b>ברירת מחדל</b>."]], "s04-b6": [["s04-b6-0.jpg", "המשחק נבנה ומוצג. משחקות בו ובודקות: כל תשובה נכונה, כל מילה כתובה נכון."]], "s04-y1": [["s04-y1-0.jpg", "סקיל להדפסה: אותה דרך, עם סקיל אחר (בדוגמה: <b>מחולל תשבץ</b>)."], ["s04-y1-1.jpg", "מתקבל קובץ מוכן להדפסה, עם דף לתלמיד, גרסה קלה ופתרון למורה."]], "s05-b1": [["s05-b1-0.jpg", "בחלון המשחק לוחצות <b>ייצוא</b> ← <b>Google Sites</b>."]], "s05-b2": [["s05-b2-0.jpg", "לוחצות <b>פתיחת האתר</b>."], ["s05-b2-1.jpg", "נפתח אתר חדש ב-Google Sites, והמשחק כבר בתוכו ✓"]], "s05-b3": [["s05-b3-0.jpg", "לוחצות <b>פרסום</b> (הכפתור הכחול למעלה)."], ["s05-b3-1.jpg", "כותבות כתובת קצרה באנגלית (אותיות קטנות, בלי רווחים) ← <b>פרסום</b>."], ["s05-b3-2.jpg", "האתר פורסם ✓ לוחצות <b>צפייה</b> כדי לראות אותו."]], "s05-b4": [["s05-b4-0.jpg", "משחק להדפסה: בחלון המשחק לוחצות <b>הדפסת כל הדפים</b>."], ["s05-b4-1.jpg", "ביעד בוחרות <b>שמירה כקובץ PDF</b> ← <b>שמירה</b>. את ה-PDF אפשר להעלות לאתר."]], "s05-b5": [["s05-b5-0.jpg", "זה האתר החי. מעתיקות את הכתובת מלמעלה ושולחות לצ׳אט."]], "s04-y2": [["s04-y2-0.jpg", "ב-Gemini, בתפריט שבצד: <b>עוד</b> ← <b>התאמה אישית</b>."], ["s04-y2-1.jpg", "לוחצות על הלשונית <b>סקילים</b>."], ["s04-y2-2.jpg", "לוחצות <b>יצירה</b>."], ["s04-y2-3.jpg", "ממלאות <b>שם</b>, <b>תיאור</b>, ומדביקות את ההוראות ב<b>פרומפט בסיס</b>."], ["s04-y2-4.jpg", "רוצות לתת לסקיל ידע? בעריכת הסקיל (או ביצירה) לוחצות <b>הוספת קבצים</b> למעלה."], ["s04-y2-5.jpg", "גוררות קובץ (PDF, TXT, CSV, MD), או מעלות מ-<b>Google Drive</b>, מ-Google Photos או מ<b>תיקיות</b> Notebook."], ["s04-y2-6.jpg", "הקובץ מופיע ב<b>קבצים מצורפים</b>."], ["s04-y2-7.jpg", "ב<b>תיקיות</b> אפשר לבחור נוטבוק שלם ← <b>הוספה</b>. הנוטבוק מצורף לסקיל כמקור ידע."], ["s04-y2-8.jpg", "עכשיו מצורפים גם הקובץ וגם הנוטבוק ← <b>העלאה</b>."], ["s04-y2-9.jpg", "לוחצות <b>יצירה</b> למעלה."], ["s04-y2-10.jpg", "מופיעה הודעה: <b>הסקיל נוצר</b> ✓"], ["s04-y2-11.jpg", "בשיחה חדשה מקלידות <b>@</b> ובוחרות את הסקיל החדש."], ["s04-y2-12.jpg", "יצא באנגלית? כותבות לו <b>עכשיו בעברית</b>, והוא בונה מחדש."], ["s04-y2-13.jpg", "כדי להדפיס: לוחצות על <b>הורדת הקוד</b> (החץ למעלה בחלון הקוד)."], ["s04-y2-14.jpg", "פותחות את הקובץ שירד, והוא מוכן להדפסה (Ctrl+P)."]], "s04-y3": [["s04-y3-0.jpg", "רוצות לשנות סקיל? כותבות ל-Gemini: <b>תעזור לי לערוך את הסקיל...</b> ומה רוצות לשנות."], ["s04-y3-1.jpg", "Gemini מעדכן את הסקיל ומראה מה השתנה."], ["s04-y3-2.jpg", "בפעם הבאה הסקיל כבר עובד עם השינוי (כאן: סמלים נקיים בלי דמויות)."]], "s01-b8": [["s01-b8-0.jpg", "בנוטבוק, בתיבת הצ׳אט למטה, כותבות <b>בנה לי אתר</b> ומה רוצות בו."], ["s01-b8-1.jpg", "או מדביקות את הפרומפט המלא ושולחות."], ["s01-b8-2.jpg", "האתר נבנה בסטודיו (בצד שמאל). זה לוקח כמה דקות."], ["s01-b8-3.jpg", "Gemini כותב שהתחיל לבנות את האתר. מחכות שיופיע בסטודיו (בצד)."], ["s01-b8-4.jpg", "כשהאתר מוכן, לוחצות עליו בסטודיו."], ["s01-b8-5.jpg", "מופיעה הודעה שהאתר משתמש במקורות שלכן. לוחצות <b>המשך</b>."], ["s01-b8-6.jpg", "האתר נפתח: פרקים, מילון מושגים, הקראה וגודל כתב. בודקות שהוא נשאר בטקסט ושהעברית מימין לשמאל."], ["s01-b8-7.jpg", "בודקות שהתשובות לא נחשפות: <b>רמז מסייע</b> עוזר, בלי לגלות את התשובה."]], "s01-b9": [["s01-b9-0.jpg", "בתיבת הצ'אט של הנוטבוק מדביקות את הפרומפט ושולחות."], ["s01-b9-1.jpg", "הדף נפתח: הסיפור מחולק לפרקים, ובכל פרק 3 שאלות."], ["s01-b9-2.jpg", "<b>התאמת הדף לנוחות הקריאה</b>: גודל כתב, קצב השמעה, הדגשת מושגים."], ["s01-b9-3.jpg", "לוחצות על מושג מודגש, ונפתח פירוש עם הקראה."], ["s01-b9-4.jpg", "<b>רמז לעזרה</b> נותן כיוון, בלי לגלות את התשובה."], ["s01-b9-5.jpg", "תשובה נכונה: משוב ירוק עם הסבר."], ["s01-b9-6.jpg", "תשובה שגויה: משוב שמזמין לבדוק שוב, בלי לגלות את התשובה."]], "s03-b6": [["s03-b6-0.jpg", "פותחות פריט בסטודיו ← סמל השיתוף. משתפים רק אותו, בלי כל הנוטבוק."], ["s03-b6-1.jpg", "מי שמקבלת את הקישור רואה אזהרה שהדף נוצר ב-AI. לוחצת <b>המשך</b>."], ["s03-b6-2.jpg", "הדף נפתח ועובד: קוראים, שומעים ועונים על השאלות."], ["s03-b6-3.jpg", "למטה מופיע \"רוצה ליצור אתר משלך?\". כדי ליצור, צריך להתחבר לחשבון."]], "s01-b2": [["s01-b2-0.jpg", "לוחצות על <b>+ הוספת מקורות</b>. הכפתור נמצא בצד ימין למעלה."], ["s01-b2-1.jpg", "נפתח חלון. כדי להעלות קובץ מהמחשב, לוחצות על <b>העלאת קבצים</b>."], ["s01-b2-2.jpg", "בוחרות קובץ אחד או יותר, ולוחצות <b>Open</b>."], ["s01-b2-3.jpg", "רוצות להוסיף קישור לאתר או ליוטיוב? בחלון לוחצות <b>אתרים</b>, ומדביקות את הקישור כאן."], ["s01-b2-4.jpg", "לוחצות <b>הוספה</b>."], ["s01-b2-5.jpg", "הקובץ נמצא ב-Drive? בחלון לוחצות <b>Drive</b> ובוחרות אותו."], ["s01-b2-6.jpg", "זהו! המקורות מופיעים ברשימה. מספיק מקור אחד כדי להמשיך."]]};
+const VMAP={s01:{b:[1,2,3,4,5,6,7],y:[1,2,3,4,5,6]},s02:{b:[1,2,3,4,5],y:[1,2,3,4]},s03:{b:[0,0,0,4],y:[0,2]}};
+const PMAP={s01:{b:[1,2,3,4,5,6,7,8,9],y:[1,2,3,4,5,6]},s02:{b:[1,2,3,4,5],y:[1,2,3,4]},s03:{b:[1,2,3,4,5,6],y:[]},s04:{b:[1,2,3,4,5,6],y:[1,2,3]},s05:{b:[1,2,3,5],y:[]}};
+Object.entries(PMAP).forEach(([id,m])=>{const st=S.find(x=>x.id===id);['b','y'].forEach(k=>(m[k]||[]).forEach((n,i)=>{const x=(k==='b'?st.blue:st.yellow)[i];const key=`${id}-${k}${n}`;if(x&&PH[key])x.ph=PH[key]}))});
+Object.entries(VMAP).forEach(([id,m])=>{const st=S.find(x=>x.id===id);['b','y'].forEach(k=>(m[k]||[]).forEach((n,i)=>{const x=(k==='b'?st.blue:st.yellow)[i];if(!x||!n)return;const key=`${id}-${k}${n}`;x.mv=`v/${key}.mp4`;x.poster=`v/p/${key}.jpg`;x.d=VD[key]}))});
+S.forEach(st=>[...st.blue,...st.yellow].forEach(x=>{if(x.mv&&!x.d){x.poster='';}}));
+{const p=S.find(x=>x.id==='s05');p.blue[4].ph=[['s04-y2-13.jpg','בחלון המשחק לוחצות על <b>הורדת הקוד</b> (החץ למעלה).']];p.blue[5].ph=[['s04-y2-14.jpg','פותחות את הקובץ שירד. הוא נפתח בדפדפן.'],['s05-b4-1.jpg','<b>Ctrl+P</b> ← מדפיסות, או ביעד בוחרות <b>שמירה כקובץ PDF</b> ← <b>שמירה</b>.']];p.blue[3].ph=[['s05-b5-0.jpg','זה האתר המפורסם. מעתיקות את הכתובת מלמעלה ושולחות.']]}
+S.forEach(s=>{s.blue.forEach((x,i)=>x.it=IT[s.id].b[i]);s.yellow.forEach((x,i)=>x.it=IT[s.id].y[i])});
+
+const store=(()=>{try{const k='ikea-stations-v1';return{get:()=>JSON.parse(localStorage.getItem(k)||'{}'),set:o=>localStorage.setItem(k,JSON.stringify(o))}}catch(e){return{get:()=>({}),set:()=>{}}}})();
+let state={};try{state=store.get()}catch(e){}
+const save=()=>{try{store.set(state)}catch(e){}};
+const clips=[];const clip=s=>(clips.push(s),clips.length-1);
+
+
+
+
+/* ===== app: direction A — one step per screen ===== */
+const FLOORS=['כניסה','קומה 1','קומה 2','קופה'];
+const $app=document.getElementById('app');
+const isOpen=s=>!CODES[s.id]||state['open-'+s.id];
+const L=(s,k)=>k==='b'?s.blue:s.yellow;
+const K=(id,k,i)=>`${id}-${k}-${i}`;
+const doneN=(s,k='b')=>L(s,k).filter((_,i)=>state[K(s.id,k,i)]).length;
+const items=()=>S.flatMap(s=>['b','y'].flatMap(k=>L(s,k).map((x,i)=>({s,x,k,i})))).filter(o=>state[K(o.s.id,o.k,o.i)]);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bagH=()=>`<button class="bag" id="bagb" type="button" aria-label="העגלה שלי: ${items().length} פריטים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.5 12h-11z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>${items().length?`<span class="cnt">${items().length}</span>`:''}</button>`;
+const bar=(title,sub,back)=>`<header class="appbar">${back?`<a class="back" href="${back}" aria-label="חזרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`:'<span class="logo" aria-hidden="true">איקאה</span>'}<div class="ttl">${title}${sub?`<small>${sub}</small>`:''}</div>${bagH()}</header>`;
+const PS=(s,i)=>s.paths?s.paths.find(p=>p.st.includes(i)):null;
+const seqOf=(s,k,i)=>{const p=k==='b'&&PS(s,i);return p?p.st:L(s,k).map((_,j)=>j)};
+const nextI=(s,k,i)=>{const q=seqOf(s,k,i),j=q.indexOf(i);return j<q.length-1?q[j+1]:null};
+const prevI=(s,k,i)=>{const q=seqOf(s,k,i),j=q.indexOf(i);return j>0?q[j-1]:null};
+const canB=()=>true;
+const prodDone=(s,p)=>p.st.every(([k,i])=>state[K(s.id,k,i)]);
+const full=s=>s.single?s.prods[0].items.some(p=>prodDone(s,p)):s.prods?(s.base.every(i=>state[K(s.id,'b',i)])&&s.prods.slice(0,2).every(g=>g.items.some(p=>prodDone(s,p)))):s.paths?s.paths.some(p=>p.st.every(i=>state[K(s.id,'b',i)])):(s.blue.length>0&&doneN(s)===s.blue.length);
+const firstOpen=s=>{if(s.paths){const p=s.paths.find(p=>p.st.some(i=>state[K(s.id,'b',i)])&&!p.st.every(i=>state[K(s.id,'b',i)]))||s.paths[0];const i=p.st.find(i=>!state[K(s.id,'b',i)]);return i===undefined?p.st[0]:i}const i=s.blue.findIndex((_,j)=>!state[K(s.id,'b',j)]);return i<0?0:i};
+const nextStation=s=>{const i=S.indexOf(s);return S[i+1]};
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1700)}
+function bump(){const b=document.getElementById('bagb');if(b){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}}
+let rate=1,stopEach=true;try{stopEach=localStorage.getItem('ikea-stop')!=='0'}catch(e){}
+function fly(from){const bg=document.getElementById('bagb');if(!bg||matchMedia('(prefers-reduced-motion:reduce)').matches){bump();return}const a=from.getBoundingClientRect(),b=bg.getBoundingClientRect();const d=document.createElement('span');d.className='flyer';d.textContent='✓';d.style.left=(a.left+a.width/2-18)+'px';d.style.top=(a.top+a.height/2-18)+'px';document.body.appendChild(d);requestAnimationFrame(()=>{d.style.transform=`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.5)`;d.style.opacity='.3'});setTimeout(()=>{d.remove();bump()},560)}
+
+/* --- home --- */
+function home(){
+ const tile=s=>{const open=isOpen(s),n=s.blue.length,d=doneN(s),fl=full(s);
+  const badge=!open?'🔒 קוד':fl?'✓ הושלם':d?(s.paths?`${d} בסל`:`${d} מתוך ${n}`):'פתוח';
+  return `<a class="tile ${open?'':'lk'} ${fl?'full':''}" href="#/${s.id}">${s.img?`<img src="${s.img}" alt="">`:`<span class="ph" aria-hidden="true">${s.pic||'·'}</span>`}<span class="st">${badge}</span><span class="tx">${s.num?`<span class="n">${s.num}</span>`:''}<span class="nm">${s.name}</span><span class="tl">${s.tool||''}</span></span></a>`};
+ return bar('איקאה עם מרי גרבי','מפת התחנות · 2.12 · 16:30')+`<main class="pad home">
+ <div class="hband"><h1>לאן הולכות?</h1><p>כל צעד הוא פריט: עושות לפי ההנחיה ומסמנות ✓, והוא נכנס לסל. מחלקה עם 🔒 נפתחת בקוד שאגיד במפגש.</p></div>
+ ${FLOORS.map(f=>`<h2 class="floorlbl">${f}</h2><div class="tiles">${S.filter(s=>s.floor===f).map(tile).join('')}</div>${f==='קומה 1'?'<p class="esc">מדרגות נעות לקומה 2</p>':''}`).join('')}
+ <div class="foot"><button class="link small" type="button" id="mgr">כניסת מנחה</button></div></main>`}
+
+/* --- station intro / lock --- */
+const OPENP={},YOPEN={};
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&(d.classList.contains('ymore')||d.classList.contains('pmore')))YOPEN[d.dataset.y]=d.open},true);
+function prodView(s,sq,grid){
+ const bd=s.base.filter(i=>state[K(s.id,'b',i)]).length;
+ const has=g=>g.items.some(p=>prodDone(s,p));
+ const cur=OPENP[s.id];let curP=null;s.prods.forEach(g=>g.items.forEach(p=>{if(p.id===cur)curP=p}));
+ let num=0;
+ const pgrid=p=>`<ol class="grid">${p.st.map(([k,i],j)=>sq(k,i,j+1)).join('')}</ol>`;
+ return `${s.base.length?`<h2 class="sec">🔵 הולכות איתי · ${bd} מתוך ${s.base.length}</h2>${grid('b',s.base)}`:''}
+ <h2 class="sec">${s.ptitle||'🔵 יוצרות תוצרים בסטודיו'}</h2><p class="who">${s.pwho||'לפחות אחד מכל סוג, ואפשר יותר. לחיצה על תוצר פותחת את הצעדים שלו.'}</p>
+ <div class="pgroups">${s.prods.map((g,gi)=>{const btns=`<div class="pbtns">${g.items.map(p=>{const dn=prodDone(s,p),on=p.id===cur;return `<button type="button" class="pbtn${on?' on':''}${dn?' dn':''}" data-prod="${s.id}|${p.id}" aria-expanded="${on}">${dn?'✓ ':''}${p.t}</button>`}).join('')}</div>`;if(gi==2){const op=YOPEN[s.id+'p']||g.items.some(p=>p.id===cur);return `<details class="pg pmore" data-y="${s.id}p"${op?' open':''}><summary><span aria-hidden="true">${g.ic}</span> <b>${g.t}</b> <small>${g.items.length} תוצרים</small></summary>${btns}</details>`}return `<div class="pg">${g.t?`<p class="pgt"><span aria-hidden="true">${g.ic}</span> <b>${g.t}</b>${g.sub?` <small>(${g.sub})</small>`:''}</p>`:''}${btns}</div>`}).join('')}</div>
+ ${!s.single&&(has(s.prods[0])||has(s.prods[1]))?`<p class="prule" aria-live="polite">יש לכן: ${[has(s.prods[0])?'לראות <b class="ok">✓</b>':'',has(s.prods[1])?'להתנסות <b class="ok">✓</b>':''].filter(Boolean).join(' · ')}</p>`:''}
+ ${curP?`<section class="ppanel" id="ppanel"><h3 class="psec">${curP.t}</h3>${pgrid(curP)}</section>`:''}`}
+function intro(s){
+ const top=bar(`${s.num?s.num+' · ':''}${s.name}`,s.tool||s.floor,'#/');
+ const hero=`<div class="shero${s.img?'':' noimg'}">${s.img?`<img src="${s.img}" alt="">`:''}<div><span class="fl">${s.floor}</span><h1>${s.name}</h1>${s.tool?`<div class="tool">${s.tool}</div>`:''}</div></div>`;
+ if(!isOpen(s))return top+`<main class="pad">${hero}<form class="lock" data-id="${s.id}" novalidate><h2>🔒 המחלקה עוד סגורה</h2><p>כשנגיע לכאן אגיד את הקוד. מקלידות אותו, והמחלקה נפתחת.</p><label for="code">קוד המחלקה</label><div class="lockrow"><input id="code" type="text" autocomplete="off" enterkeyhint="go"><button type="submit">פתיחה</button></div><p class="msg" role="alert"></p></form></main>`;
+ const n=s.blue.length,d=doneN(s),start=firstOpen(s);
+ const sq=(k,i,num)=>{const x=L(s,k)[i],on=!!state[K(s.id,k,i)];return `<li class="sq ${k} ${on?'on':''}"><div class="sqh"><span class="sqn">${num}</span><button type="button" class="tick ${on?'on':''}" data-tick="${s.id}|${k}|${i}" aria-pressed="${on}" aria-label="${num}. ${x.it}: ${on?'בסל. לחיצה מוציאה מהסל':'סימון: עשיתי, לסל'}">${on?'✓':''}</button></div><h3 class="sqi">${x.it}</h3><p class="sqt">${x.t}</p>${x.copy?`<button type="button" class="cpy" data-c="${clip(x.copy)}">📋 העתקת הפרומפט</button>`:''}${x.chips?`<div class="chips">${x.chips.map(c=>`<button type="button" data-c="${clip(c)}">${c}</button>`).join('')}</div>`:''}${x.links?`<ul class="sklinks">${x.links.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener">🧩 ${n} <span aria-hidden="true">←</span></a></li>`).join('')}</ul>`:''}${x.copies?`<div class="cps">${x.copies.map(c=>`<button type="button" class="cpy" data-c="${clip(c[1])}">📋 ${c[0]}</button>${c[2]?`<small class="cred">${c[2]}</small>`:''}`).join('')}</div>`:''}${x.x?`<div class="sqx">${x.x}</div>`:''}${x.ph?`<button type="button" class="more demo" data-demo="${s.id}|${k}|${i}" aria-haspopup="dialog">📷 להדגמה <small>${x.ph.length===1?'תמונה אחת':x.ph.length+' תמונות'}</small></button>`:''}</li>`};
+ const grid=(k,idx)=>`<ol class="grid">${idx.map((i,j)=>sq(k,i,j+1)).join('')}</ol>`;
+ return top+`<main class="pad">${hero}${s.lead?`<p class="lede">${s.lead}</p>`:''}${s.table?`<div class="tbl">${s.table}</div>`:''}
+ ${s.blue.length||s.yellow.length?`<p class="how">פועלות לפי ההנחיות ומסמנות ✓ כשסיימתן. הסימון מכניס לסל.${[...L(s,'b'),...L(s,'y')].some(x=>x&&x.ph)?'<br>לחיצה על "להדגמה" פותחת את ההסבר המצולם, צעד אחר צעד.':''}</p>`:''}
+ ${s.prods?prodView(s,sq,grid):n&&s.paths?`<h2 class="sec">🔵 הולכות איתי: בוחרות דרך</h2><p class="who">לא צריך את שתיהן. ${s.pwho||'בוחרות דרך אחת.'}</p>${s.paths.map(p=>{const pd=p.st.filter(i=>state[K(s.id,'b',i)]).length;return `<h3 class="psec">${p.ic} ${p.t} · ${pd} מתוך ${p.st.length}</h3>${grid('b',p.st)}`}).join('')}`:n?`<h2 class="sec">🔵 הולכות איתי · ${d} מתוך ${n}</h2>${grid('b',s.blue.map((_,i)=>i))}`:''}
+ ${s.yellow.length?(()=>{const yi=s.ybase||s.yellow.map((_,i)=>i),yd=yi.filter(i=>state[K(s.id,'y',i)]).length;return `<details class="ymore" data-y="${s.id}"${YOPEN[s.id]?' open':''}><summary><span>🟡 עוד לעגלה: חדרים צדדיים</span><small>${yi.length} פריטים${yd?` · ${yd} בסל`:''}</small></summary><p class="who">סיימתן, או שאתן כבר מכירות? לוקחות עוד פריט.</p>${grid('y',yi)}</details>`})():''}
+ ${s.stuck.length?`<details><summary>נתקעתן?</summary><dl>${s.stuck.map(([q,a])=>`<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl></details>`:''}
+ </main>`}
+
+/* --- one step --- */
+function stepView(s,k,i){
+ const list=L(s,k),x=list[i];if(!x)return intro(s);
+ const extra=`${x.x?`<div class="xx">${x.x}</div>`:''}${x.copy?`<div class="copy"><pre>${esc(x.copy)}</pre><button type="button" data-c="${clip(x.copy)}">העתקה</button>${x.cap?`<small>${x.cap}</small>`:''}</div>`:''}${x.chips?`<div class="chips">${x.chips.map(c=>`<button type="button" data-c="${clip(c)}">${c}</button>`).join('')}</div>`:''}`;
+ const q=seqOf(s,k,i),qi=q.indexOf(i),pp=k==='b'&&PS(s,i),last=nextI(s,k,i)===null,on=state[K(s.id,k,i)],pv_=prevI(s,k,i);
+ return `<div class="${k==='y'?'yy':''}">`+bar(`${s.num?s.num+' · ':''}${s.name}`,k==='b'?'המסלול: הולכות איתי':'חדר צדדי',`#/${s.id}`)+`
+ <div class="dots" aria-hidden="true">${q.map(j=>`<i class="${j===i?'c':state[K(s.id,k,j)]?'d':''}"></i>`).join('')}</div>
+ <main class="stepA"><div class="trow"><div><p class="k">${pp?pp.ic+' '+pp.t+' · ':''}${k==='b'?'צעד':'חדר'} ${qi+1} מתוך ${q.length}</p><h1 class="pname">${x.it}</h1></div>${s.stuck.length?`<button class="stuckb" type="button" data-stuck="${s.id}">🛟 נתקעתן?</button>`:''}</div>
+
+ <section class="icard"><p class="inst">${x.t}</p>${extra}</section>
+ ${x.ph?`<button type="button" class="helpb" id="pvopen" aria-haspopup="dialog"><span aria-hidden="true">📷</span> הראו לי צעד אחרי צעד <small>${x.ph.length} תמונות</small></button><div class="pvwrap" id="pvwrap" hidden role="dialog" aria-modal="true" aria-label="צעד אחרי צעד בתמונות"><div class="pvbar"><b>${x.it} · צעד אחרי צעד</b><button type="button" id="pvclose" aria-label="סגירה">✕</button></div><section class="viewer" id="pv" data-n="${x.ph.length}"><div class="pimg"><img id="pimg" src="v/i/${x.ph[0][0]}" alt=""></div><div class="pcap"><span class="pnum" id="pnum">1</span><p id="ptxt" aria-live="polite">${x.ph[0][1]}</p></div><div class="pdots" id="pdots">${x.ph.map((_,j)=>`<button type="button" aria-label="פעולה ${j+1}" aria-current="${j===0}"></button>`).join('')}</div><div class="pnav"><button type="button" class="pprev" id="pprev" disabled>→ הקודם</button><button type="button" class="pnext" id="pnext">${x.ph.length>1?'הבא ←':'✓ הבנתי, סגירה'}</button></div></section></div>`:''}
+
+ </main>
+ <div class="buybar"><a class="rnd" href="${pv_===null?`#/${s.id}`:`#/${s.id}/${k}/${pv_}`}" aria-label="${pv_===null?'חזרה למחלקה':'הצעד הקודם'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+ <button class="buy tickb ${on?'in':''}" type="button" data-tick="${s.id}|${k}|${i}" aria-pressed="${on}">${on?'✓ בסל':'✓ עשיתי · לסל'}</button>
+ <a class="rnd" href="${last?`#/${s.id}`:`#/${s.id}/${k}/${nextI(s,k,i)}`}" aria-label="${last?'חזרה למחלקה':'הצעד הבא'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div>`}
+
+/* --- end of track --- */
+function doneView(s,k){
+ const nx=nextStation(s);
+ return bar(`${s.num?s.num+' · ':''}${s.name}`,'',`#/${s.id}`)+`<main class="done"><div class="em" aria-hidden="true">🛒</div><h1>${k==='b'?'המחלקה הושלמה!':'סיימתן את החדרים הצדדיים'}</h1>
+ ${k==='b'&&s.yellow.length?`<p>נשארו לכן כמה דקות? בחדרים הצדדיים יש עוד דברים לקחת לעגלה.</p><ol class="list">${s.yellow.map((x,i)=>`<li class="y"><a href="#/${s.id}/y/${i}"><span class="c ${state[K(s.id,'y',i)]?'v':''}">${state[K(s.id,'y',i)]?'✓':''}</span><span class="lt">${x.it}</span>${x.mv?`<span class="du">▶ ${x.d||''}</span>`:''}</a></li>`).join('')}</ol>`:'<p>מחכות לשאר הקבוצה? אפשר לחזור למפה.</p>'}
+ ${nx?`<a class="big" href="#/${nx.id}">למחלקה הבאה: ${nx.num?nx.num+' · ':''}${nx.name} ←</a>`:''}<a class="ghost wide" href="#/">חזרה למפה</a></main>`}
+
+/* --- sheets --- */
+function sheet(html,label){closeSheet();const d=document.createElement('div');d.className='sheet';d.innerHTML=`<div class="in" role="dialog" aria-modal="true" aria-label="${label}">${html}<button class="ghost wide" type="button" data-close>סגירה</button></div>`;document.body.appendChild(d);d.querySelector('[data-close]').focus()}
+function closeSheet(){document.querySelectorAll('.sheet').forEach(x=>x.remove())}
+function allSheet(id,k,i){const s=S.find(x=>x.id===id);const li=kk=>L(s,kk).map((x,j)=>(kk==='b'&&!canB(s,j))?`<li class="b lkd"><span class="a"><span class="c">🔒</span><span class="lt">${j+1}. ${x.it}</span></span></li>`:`<li class="${kk}"><a class="${kk===k&&j===+i?'cur':''}" href="#/${id}/${kk}/${j}"><span class="c ${state[K(id,kk,j)]?'v':''}">${state[K(id,kk,j)]?'✓':''}</span><span class="lt">${kk==='b'?(j+1)+'. ':''}${x.it}</span>${x.mv?`<span class="du">▶ ${x.d||''}</span>`:''}</a></li>`).join('');
+ sheet(`<h2>כל הצעדים</h2><ol class="list">${li('b')}</ol>${s.yellow.length?`<h3 class="sec y">🟡 חדרים צדדיים</h3><ol class="list">${li('y')}</ol>`:''}`,'כל הצעדים')}
+function bagSheet(){const its=items();const g=S.map(s=>{const o=its.filter(q=>q.s===s);return o.length?`<h3>${s.num?s.num+' · ':''}${s.name}</h3><ul class="bl">${o.map(q=>`<li class="${q.k}">${q.k==='y'?'בונוס · ':''}${q.x.it}</li>`).join('')}</ul>`:''}).join('');
+ sheet(`<h2>העגלה שלי · ${its.length}</h2>${g||'<p class="lede">העגלה עוד ריקה. כל צעד שמסמנות "סיימתי" נכנס לכאן.</p>'}${its.length?'<button class="danger" type="button" id="empty">ריקון העגלה</button>':''}`,'העגלה שלי')}
+
+/* --- router --- */
+function render(){
+ const h=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
+ if(h[0]==='reset'){state={};save();location.replace('#/');setTimeout(()=>toast('ההתקדמות אופסה. מתחילות מההתחלה'),100);return}
+ const s=S.find(x=>x.id===h[0]);
+ if(!s)$app.innerHTML=home();
+ else if(!h[1]||!isOpen(s))$app.innerHTML=intro(s);
+ else if(h[2]==='end')$app.innerHTML=doneView(s,h[1]);
+ else if(h[1]==='b'&&!canB(s,+h[2]||0)){toast('קודם מוסיפות לסל את הצעד הקודם');{let t=+h[2]||0;while(!canB(s,t))t=prevI(s,'b',t);location.replace(`#/${s.id}/b/${t}`)}return}
+ else $app.innerHTML=stepView(s,h[1],+h[2]||0);
+ closeSheet();window.scrollTo(0,0);
+ const v=document.getElementById('vid');if(v){v.playbackRate=rate;setupChapters(v);v.addEventListener('ended',()=>{document.getElementById('replay').hidden=false});v.addEventListener('play',()=>{document.getElementById('replay').hidden=true;const pb=document.getElementById('playbig');if(pb)pb.hidden=true})}
+ const r=document.getElementById('receipt');if(r)receipt(r);
+ const pv=document.getElementById('pv');if(pv)setupPV(pv);
+ const main=$app.querySelector('main');if(main&&h.length)main.setAttribute('tabindex','-1');
+}
+function receipt(r){const its=items(),b=its.filter(o=>o.k==='b').length,st=S.filter(s=>s.num&&full(s)).length;
+ r.innerHTML=`<h3>איקאה עם מרי גרבי</h3><p class="meta">קבלה מס' 0212 · 2.12.2026 · 16:30</p>${its.length?its.map(o=>`<div class="row"><span>${o.k==='y'?'בונוס · ':''}${o.x.it}</span><span>${o.s.num||'·'}</span></div>`).join(''):'<p class="meta">העגלה עוד ריקה</p>'}<div class="row tot"><span>פריטים מהמסלול</span><span>${b}</span></div><div class="row"><span>בונוס מהחדרים הצדדיים</span><span>${its.length-b}</span></div><div class="row"><span>מחלקות שהושלמו</span><span>${st}</span></div><p class="meta">תודה שקניתן אצלנו. אל תשכחו את הטוויסט האנושי.</p>`}
+
+function setupChapters(v){
+ const key=(v.getAttribute('src')||'').replace(/^v\/|\.mp4$/g,'');const C=CH[key];const box=document.getElementById('chap');
+ if(!C||C.length<2){if(box)box.hidden=true;if(C&&C[0]){}return}
+ let idx=0,stopAt=null;const num=document.getElementById('chnum'),txt=document.getElementById('chtxt'),prev=document.getElementById('chprev'),next=document.getElementById('chnext');
+ const endOf=i=>i+1<C.length?C[i+1][0]:Infinity;
+ const show=i=>{idx=i;num.textContent=`פעולה ${i+1} מתוך ${C.length}`;txt.textContent=C[i][1];prev.disabled=i===0;next.textContent=i===C.length-1?'↻ מההתחלה':'הפעולה הבאה ‹'};
+ const play=()=>{v.controls=true;const pb=document.getElementById('playbig');if(pb)pb.hidden=true;v.playbackRate=rate;const p=v.play();if(p&&p.catch)p.catch(()=>{})};
+ const go=i=>{i=Math.max(0,Math.min(C.length-1,i));show(i);v.currentTime=C[i][0]+0.01;stopAt=stopEach?endOf(i):null;play()};
+ show(0);
+ v.addEventListener('timeupdate',()=>{let i=0;for(let j=0;j<C.length;j++)if(v.currentTime>=C[j][0]-0.05)i=j;if(i!==idx&&stopAt===null)show(i);
+  if(stopAt!==null&&v.currentTime>=stopAt-0.08){v.pause();v.currentTime=stopAt-0.2;stopAt=null;next.classList.add('pulse')}});
+ v.addEventListener('play',()=>{next.classList.remove('pulse');if(stopEach&&stopAt===null){let i=0;for(let j=0;j<C.length;j++)if(v.currentTime>=C[j][0]-0.05)i=j;if(v.currentTime>=endOf(i)-0.3&&i<C.length-1){i++;v.currentTime=C[i][0]+0.01}show(i);stopAt=endOf(i)}});
+ v.addEventListener('seeking',()=>{if(!v.paused)return;stopAt=null});
+ prev.onclick=()=>go(idx-1);
+ next.onclick=()=>{if(idx===C.length-1){go(0);return}const atEnd=v.paused&&v.currentTime>=endOf(idx)-0.3;go(v.paused&&!atEnd&&v.currentTime<C[idx][0]+0.2?idx:idx+1)};
+ document.getElementById('chstop').onchange=e=>{stopEach=e.target.checked;try{localStorage.setItem('ikea-stop',stopEach?'1':'0')}catch(err){}if(!stopEach)stopAt=null};
+ const pb=document.getElementById('playbig');if(pb)pb.onclick=()=>go(0);
+}
+
+function closePV(){const w=document.getElementById('pvwrap');if(w&&!w.hidden){w.hidden=true;document.body.classList.remove('noscroll');const o=document.getElementById('pvopen');if(o){o.focus();o.classList.add('seen')}}}
+function setupPV(pv){
+ const w=document.getElementById('pvwrap'),op=document.getElementById('pvopen'),cl=document.getElementById('pvclose');
+ if(op)op.onclick=()=>{w.hidden=false;document.body.classList.add('noscroll');pv.focus()};if(cl)cl.onclick=closePV;
+ if(w)w.addEventListener('keydown',e=>{if(e.key==='Escape')closePV()});
+ const h=location.hash.replace(/^#\/?/,'').split('/');const st=S.find(x=>x.id===h[0]);const x=L(st,h[1])[+h[2]||0];const P=x.ph;let i=0;
+ const img=document.getElementById('pimg'),txt=document.getElementById('ptxt'),num=document.getElementById('pnum'),pr=document.getElementById('pprev'),nx=document.getElementById('pnext'),dots=[...document.querySelectorAll('#pdots button')],buy=document.querySelector('.buy');
+ P.forEach(p=>{const im=new Image();im.src='v/i/'+p[0]});
+ const show=n=>{i=Math.max(0,Math.min(P.length-1,n));img.src='v/i/'+P[i][0];img.alt='צילום מסך: '+P[i][1].replace(/<[^>]+>/g,'');txt.innerHTML=P[i][1];num.textContent=i+1;pr.disabled=i===0;const last=i===P.length-1;nx.textContent=last?'✓ הבנתי, חזרה':'הבא ←';nx.classList.toggle('fin',last);dots.forEach((d,j)=>d.setAttribute('aria-current',j===i));if(last&&buy)buy.classList.remove('wait')};
+ pr.onclick=()=>show(i-1);nx.onclick=()=>{if(i===P.length-1){closePV();return}show(i+1)};
+ dots.forEach((d,j)=>d.onclick=()=>show(j));
+ let sx=null;pv.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});pv.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)show(i+(dx>0?1:-1));sx=null});
+ pv.tabIndex=0;pv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(i+1);if(e.key==='ArrowRight')show(i-1)});
+}
+function openDemo(btn){
+ const [sid,k,ii]=btn.dataset.demo.split('|');const st=S.find(z=>z.id===sid);const x=L(st,k)[+ii];const P=x.ph;let i=0;
+ const w=document.createElement('div');w.className='pvwrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',x.it+': צעד אחרי צעד בתמונות');
+ w.innerHTML=`<div class="pvbar"><b>${x.it} · צעד אחרי צעד</b><button type="button" class="dclose" aria-label="סגירה">✕</button></div><section class="viewer" tabindex="0"><div class="pimg"><img alt=""></div><div class="pcap"><span class="pnum"></span><p aria-live="polite"></p></div><div class="pdots">${P.map((_,j)=>`<button type="button" aria-label="פעולה ${j+1}"></button>`).join('')}</div><div class="pnav"><button type="button" class="pprev">→ הקודם</button><button type="button" class="pnext"></button></div></section>`;
+ document.body.appendChild(w);document.body.classList.add('noscroll');
+ const pv=w.querySelector('.viewer'),img=w.querySelector('.pimg img'),txt=w.querySelector('.pcap p'),num=w.querySelector('.pnum'),pr=w.querySelector('.pprev'),nx=w.querySelector('.pnext'),dots=[...w.querySelectorAll('.pdots button')];
+ P.forEach(p=>{const im=new Image();im.src='v/i/'+p[0]});
+ const close=()=>{w.remove();document.body.classList.remove('noscroll');btn.classList.add('seen');btn.focus({preventScroll:true})};
+ const show=n=>{i=Math.max(0,Math.min(P.length-1,n));img.src='v/i/'+P[i][0];img.alt='צילום מסך: '+P[i][1].replace(/<[^>]+>/g,'');txt.innerHTML=P[i][1];num.textContent=i+1;pr.disabled=i===0;const last=i===P.length-1;nx.textContent=last?'✓ הבנתי, חזרה':'הבא ←';nx.classList.toggle('fin',last);dots.forEach((d,j)=>d.setAttribute('aria-current',j===i))};
+ pr.onclick=e=>{e.stopPropagation();show(i-1)};nx.onclick=e=>{e.stopPropagation();if(i===P.length-1){close();return}show(i+1)};
+ dots.forEach((d,j)=>d.onclick=e=>{e.stopPropagation();show(j)});
+ w.querySelector('.dclose').onclick=e=>{e.stopPropagation();close()};
+ w.addEventListener('click',e=>{if(e.target===w)close()});
+ w.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(i+1);if(e.key==='ArrowRight')show(i-1)});
+ let sx=null;pv.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});pv.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)show(i+(dx>0?1:-1));sx=null});
+ window.addEventListener('hashchange',()=>{if(w.isConnected){w.remove();document.body.classList.remove('noscroll')}},{once:true});
+ show(0);pv.focus();
+}
+window.addEventListener('hashchange',render);
+
+/* --- events --- */
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.demo){openDemo(t);return}
+ if(t.dataset.prod){const [sid,pid]=t.dataset.prod.split('|');OPENP[sid]=OPENP[sid]===pid?null:pid;const y=scrollY;render();scrollTo(0,y);const pp=document.getElementById('ppanel');if(pp&&OPENP[sid])pp.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(t.dataset.tick){const [id,k,i]=t.dataset.tick.split('|');const s=S.find(x=>x.id===id),key=K(id,k,+i);if(state[key]){delete state[key];save();toast('הוצא מהסל')}else{state[key]=true;save();toast((k==='y'?'בונוס נכנס לעגלה: ':'נכנס לעגלה: ')+L(s,k)[+i].it);setTimeout(bump,60)}const y=scrollY;render();scrollTo(0,y);const nb=document.querySelector(`[data-tick="${t.dataset.tick}"]`);if(nb)nb.focus({preventScroll:true});return}
+ if(t.dataset.ok&&t.classList.contains('wait')){const n=document.getElementById('pnext');toast('קודם עוברות על כל הפעולות בתמונות');if(n){n.classList.add('glow');setTimeout(()=>n.classList.remove('glow'),1200)}return}
+ if(t.dataset.ok){const [id,k,i]=t.dataset.ok.split('|');const s=S.find(x=>x.id===id),key=K(id,k,+i);
+  if(!state[key]){state[key]=true;save();toast((k==='y'?'בונוס נכנס לעגלה: ':'נכנס לעגלה: ')+L(s,k)[+i].it)}
+  const go=()=>{const nx=nextI(s,k,+i);location.hash=nx!==null?`#/${id}/${k}/${nx}`:`#/${id}/${k}/end`;setTimeout(bump,60)};
+  if(t.classList.contains('in')){go();return}
+  t.classList.add('in');t.textContent='✓ נוסף לסל';fly(t);setTimeout(go,650);return}
+ if(t.dataset.all){const [id,k,i]=t.dataset.all.split('|');allSheet(id,k,i);return}
+ if(t.dataset.stuck){const s=S.find(x=>x.id===t.dataset.stuck);sheet(`<h2>נתקעתן?</h2><dl>${s.stuck.map(([q,a])=>`<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl>`,'נתקעתן?');return}
+ if(t.id==='bagb'){bagSheet();return}
+ if(t.id==='mgr'){sheet(`<h2>כניסת מנחה</h2><form class="lock" data-id="_" novalidate><label for="code">קוד מנחה</label><div class="lockrow"><input id="code" type="text" autocomplete="off"><button type="submit">פתיחה</button></div><p class="msg" role="alert"></p></form><a class="ghost wide" href="#/reset">↺ איפוס ההתקדמות (מתחילות מההתחלה)</a>`,'כניסת מנחה');return}
+ if(t.hasAttribute('data-close')){closeSheet();return}
+ if(t.id==='empty'){if(t.dataset.armed){Object.keys(state).forEach(k=>{if(!k.startsWith('open-')&&k!=='unlockAll')delete state[k]});save();render();toast('העגלה רוקנה');return}t.dataset.armed=1;t.textContent='בטוח? לחיצה נוספת מרוקנת';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='ריקון העגלה'}},3000);return}
+ if(t.id==='playbig'&&!t.onclick){const v=document.getElementById('vid');v.controls=true;t.hidden=true;v.playbackRate=rate;const p=v.play();if(p&&p.catch)p.catch(()=>{});return}
+ if(t.id==='replay'){const v=document.getElementById('vid');v.currentTime=0;v.play();return}
+ if(t.dataset.sp){rate=+t.dataset.sp;const v=document.getElementById('vid');if(v)v.playbackRate=rate;document.querySelectorAll('[data-sp]').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
+ if(t.dataset.c!==undefined){const txt=clips[+t.dataset.c],old=t.textContent;try{await navigator.clipboard.writeText(txt);t.textContent='הועתק ✓'}catch(err){const p=t.parentElement.querySelector('pre');if(p){const r=document.createRange();r.selectNodeContents(p);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}t.textContent='סומן. Ctrl+C להעתקה'}t.classList.add('ok');setTimeout(()=>{t.textContent=old;t.classList.remove('ok')},1800);return}
+});
+document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('sheet'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('submit',e=>{const f=e.target.closest('form.lock');if(!f)return;e.preventDefault();const id=f.dataset.id,v=norm(f.querySelector('input').value),msg=f.querySelector('.msg');
+ if(v===norm(MASTER)){Object.keys(CODES).forEach(k=>state['open-'+k]=true);state.unlockAll=true;save();closeSheet();render();toast('קוד מנחה: הכל פתוח');return}
+ if(CODES[id]&&v===norm(CODES[id])){state['open-'+id]=true;save();render();toast('המחלקה נפתחה! אפשר להתחיל');return}
+ msg.textContent=v?'לא בדיוק. נסו שוב':'הקלידו את הקוד שקיבלתן';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')});
+render();
+
+</script>
+</body>
+</html>
